@@ -9,82 +9,38 @@ namespace POLenTA
 {
     public struct PolentaEntry
     {
-        public string ContextId { get; }
         public string CultureId { get; set; }
         public string LongestText { get; set; }
         public int MaxLength { get; set; }
 
-        public static ILengthCalculator LengthCalculator = new BaseLengthCalculator();
-
-        public override int GetHashCode()
+        public PolentaEntry(ref ILengthCalculator lengthCalculator, string cultureId = "en", string text = "")
         {
-            return ContextId.GetHashCode();
-        }
-
-        public PolentaEntry(string contextId, string cultureId = "en", string text = "")
-        {
-            if (contextId == null)
-            {
-                throw new ArgumentNullException("contextId");
-            }
-
-            ContextId = contextId;
             CultureId = cultureId;
             LongestText = text;
-            MaxLength = LengthCalculator.GetLength(LongestText);
-        }
-
-        public bool ConfrontAndUpdate(PolentaEntry InPolentaEntry)
-        {
-            if (ContextId == InPolentaEntry.ContextId)
-            {
-                if (InPolentaEntry.MaxLength > MaxLength)
-                {
-                    LongestText = InPolentaEntry.LongestText;
-                    MaxLength = InPolentaEntry.MaxLength;
-                    return true;
-                }
-            }
-
-            return false;
+            MaxLength = lengthCalculator.GetLength(LongestText);
         }
     }
 
     internal class POLenTA
     {
-        static public bool CreateCultureCatalog(ref POParser parser, string poFilePath, string culture, ref Dictionary<string, PolentaEntry> OutCatalog)
+        static public bool GetPOCatalog(ref POParser parser, string baseFolderPath, string locContext, string culture, ref POCatalog OutPOCatalog)
         {
+            string poFilePath = String.Format(baseFolderPath + "\\{0}\\{1}\\{0}.po", locContext, culture);
             TextReader reader = File.OpenText(poFilePath);
 
             // TODO manage exceptions
 
             POParseResult parseResult = parser.Parse(reader);
+            reader.Close();
 
             Console.WriteLine(String.Format("Parsed po file with path {0}", poFilePath));
             Console.WriteLine();
 
             if (parseResult.Success)
             {
-                POCatalog catalog = parseResult.Catalog;
-                // process the parsed data...
-
-                OutCatalog.Clear();
-
-                foreach (var key in catalog.Keys)
-                {
-                    OutCatalog.Add(key.ContextId, new PolentaEntry(key.ContextId, culture, catalog.GetTranslation(key)));
-                }
-
+                OutPOCatalog = parseResult.Catalog;
                 return true;
             }
-            else
-            {
-                var diagnostics = parseResult.Diagnostics;
-                // examine diagnostics, display an error, etc...
-
-                Console.WriteLine("Parsed po failed");
-            }
-
 
             return false;
         }

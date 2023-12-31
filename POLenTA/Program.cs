@@ -37,9 +37,6 @@ namespace POLenTA
                 return;
             }
 
-            PolentaEntry.LengthCalculator = LengthCalculator;
-
-
             Stopwatch stopwatch = Stopwatch.StartNew();
 
             // For each localization context
@@ -48,45 +45,47 @@ namespace POLenTA
             {
                 // Read default culture
 
-                string locContextFolderPath = String.Format("C:\\Users\\Mich\\Documents\\Projects\\polenta\\TEST DATA\\{0}\\", locContext);
-
-                string defaultPoFilePath = String.Format(locContextFolderPath + "{0}\\{1}.po", DefaultCulture, locContext);
+                string baseFolderPath = "C:\\Users\\Mich\\Documents\\Projects\\polenta\\TEST DATA";
 
                 POParser parser = new POParser(new POParserSettings
                 {
                     // parser options...
                 });
 
-                var polentaCatalog = new Dictionary<string, PolentaEntry>();
-
-                if (POLenTA.CreateCultureCatalog(ref parser, defaultPoFilePath, DefaultCulture, ref polentaCatalog))
+                POCatalog defaultCulturePOCatalog = new POCatalog();
+                if (!POLenTA.GetPOCatalog(ref parser, baseFolderPath, locContext, DefaultCulture, ref defaultCulturePOCatalog))
                 {
-
+                    Console.WriteLine("Invalid default PO Catalog");
+                    Console.ReadKey();
+                    return;
                 }
 
+                var polentaCatalog = new Dictionary<string, PolentaEntry>();
+
+                foreach (var key in defaultCulturePOCatalog.Keys)
+                {
+                    polentaCatalog.Add(key.ContextId, new PolentaEntry(ref LengthCalculator, DefaultCulture, defaultCulturePOCatalog.GetTranslation(key)));
+                }
+
+
+                // Confront with the other cultures.
+
+                POCatalog poCatalog = new POCatalog();
                 foreach (var culture in CultureList)
                 {
-                    string poFilePath = String.Format(locContextFolderPath + "{0}\\{1}.po", culture, locContext);
-                    TextReader reader = File.OpenText(poFilePath);
-
-                    // TODO manage exceptions
-
-                    POParseResult parseResult = parser.Parse(reader);
-
-                    Console.WriteLine(String.Format("Parsed po file with path {0}", poFilePath));
-                    Console.WriteLine();
-
-                    if (parseResult.Success)
+                    if (!POLenTA.GetPOCatalog(ref parser, baseFolderPath, locContext, culture, ref poCatalog))
                     {
-                        POCatalog catalog = parseResult.Catalog;
-
-
-                        foreach (var key in catalog.Keys)
+                        Console.WriteLine(String.Format("Invalid PO Catalog for culture {0} in context {1}", culture, locContext));
+                        continue;
+                    }
+                    else
+                    {
+                        foreach (POKey key in poCatalog.Keys)
                         {
                             PolentaEntry polentaEntry;
                             if (polentaCatalog.TryGetValue(key.ContextId, out polentaEntry))
                             {
-                                string newText = catalog.GetTranslation(key);
+                                string newText = poCatalog.GetTranslation(key);
                                 int newLength = LengthCalculator.GetLength(newText);
 
                                 if (newLength > polentaEntry.MaxLength)
@@ -95,7 +94,7 @@ namespace POLenTA
                                     polentaEntry.MaxLength = newLength;
                                     polentaEntry.CultureId = culture;
 
-                                    Console.WriteLine("Longer string found for {0}", key.ContextId);
+                                    //Console.WriteLine("Longer string found for {0}", key.ContextId);
 
                                     polentaCatalog[key.ContextId] = polentaEntry;
                                 }
@@ -106,27 +105,24 @@ namespace POLenTA
                             }
                         }
                     }
-                    else
-                    {
-                        var diagnostics = parseResult.Diagnostics;
-                        // examine diagnostics, display an error, etc...
 
-                        Console.WriteLine("Parsed po failed");
-                    }
+
                 }
 
 
+                // Create output PO file.
 
-                Console.WriteLine("DEBUG OUTPUT");
-                Console.WriteLine();
 
-                foreach (var pair in polentaCatalog)
-                {
-                    Console.WriteLine(pair.Value.LongestText);
-                    Console.WriteLine(pair.Value.CultureId);
-                    Console.WriteLine(pair.Value.MaxLength);
-                    Console.WriteLine();
-                }
+                //Console.WriteLine("DEBUG OUTPUT");
+                //Console.WriteLine();
+
+                //foreach (var pair in polentaCatalog)
+                //{
+                //    Console.WriteLine(pair.Value.LongestText);
+                //    Console.WriteLine(pair.Value.CultureId);
+                //    Console.WriteLine(pair.Value.MaxLength);
+                //    Console.WriteLine();
+                //}
             }
 
 
@@ -137,11 +133,8 @@ namespace POLenTA
             //Console.ReadKey(); //pauses for any key
             Console.ReadLine(); //pauses for enter key
         }
-
     }
-
 }
-
 
 
 /*
