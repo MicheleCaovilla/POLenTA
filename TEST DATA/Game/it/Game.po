@@ -1,0 +1,57 @@
+﻿# Game Italian translation.
+# Copyright Epic Games, Inc. All Rights Reserved.
+# 
+msgid ""
+msgstr ""
+"Project-Id-Version: Game\n"
+"POT-Creation-Date: 2022-09-05 07:56\n"
+"PO-Revision-Date: 2022-09-05 07:56\n"
+"Language-Team: \n"
+"Language: it\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#. Key:	CHL_CONDITION_DESTRUCTIBLES
+#. SourceLocation:	/Game/Blueprints/Data/StringTables/StringTable_Challenges.StringTable_Challenges
+#: /Game/Blueprints/Data/StringTables/StringTable_Challenges.StringTable_Challenges
+msgctxt "StringTable_Challenges,CHL_CONDITION_DESTRUCTIBLES"
+msgid "Don't destroy objects"
+msgstr "Non distruggere alcun oggetto"
+
+#. Key:	CHL_CONDITION_GROUND
+#. SourceLocation:	/Game/Blueprints/Data/StringTables/StringTable_Challenges.StringTable_Challenges
+#: /Game/Blueprints/Data/StringTables/StringTable_Challenges.StringTable_Challenges
+msgctxt "StringTable_Challenges,CHL_CONDITION_GROUND"
+msgid "Don't fall"
+msgstr "Non cadere"
+
+#. Key:	CHL_CONDITION_HIT
+#. SourceLocation:	/Game/Blueprints/Data/StringTables/StringTable_Challenges.StringTable_Challenges
+#: /Game/Blueprints/Data/StringTables/StringTable_Challenges.StringTable_Challenges
+msgctxt "StringTable_Challenges,CHL_CONDITION_HIT"
+msgid "Don't get hit"
+msgstr "Non farti colpire"
+
+#. Key:	CHL_CONDITION_KILLAERIAL
+#. SourceLocation:	/Game/Blueprints/Data/StringTables/StringTable_Challenges.StringTable_Challenges
+#: /Game/Blueprints/Data/StringTables/StringTable_Challenges.StringTable_Challenges
+msgctxt "StringTable_Challenges,CHL_CONDITION_KILLAERIAL"
+msgid "Aerial Kills"
+msgstr "Uccisioni aeree"
+
+#. Key:	CHL_CONDITION_KILLALL
+#. SourceLocation:	/Game/Blueprints/Data/StringTables/StringTable_Challenges.StringTable_Challenges
+#: /Game/Blueprints/Data/StringTables/StringTable_Challenges.StringTable_Challenges
+msgctxt "StringTable_Challenges,CHL_CONDITION_KILLALL"
+msgid "Kill all the enemies"
+msgstr "Uccidi tutti i nemici"
+
+#. Key:	TR_TITLE
+#. SourceLocation:	/Game/Blueprints/Data/StringTables/StringTable_WitchUpgrades.StringTable_WitchUpgrades
+#: /Game/Blueprints/Data/StringTables/StringTable_WitchUpgrades.StringTable_WitchUpgrades
+msgctxt "StringTable_WitchUpgrades,TR_TITLE"
+msgid "Fields"
+msgstr "Campi"
+
