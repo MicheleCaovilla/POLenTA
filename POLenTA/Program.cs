@@ -2,6 +2,8 @@
 using Karambolo.PO;
 using System.Collections.ObjectModel;
 using System.Diagnostics;
+using System.Globalization;
+using System.Text;
 using System.Text.RegularExpressions;
 
 namespace POLenTA
@@ -10,6 +12,8 @@ namespace POLenTA
     {
         static void Main(string[] args)
         {
+            Stopwatch stopwatch = Stopwatch.StartNew();
+
             // Read and check configuration from ini file.
 
             // TODO move to a function
@@ -37,10 +41,8 @@ namespace POLenTA
                 return;
             }
 
-            Stopwatch stopwatch = Stopwatch.StartNew();
 
             // For each localization context
-
             foreach (var locContext in LocContextList)
             {
                 // Read default culture
@@ -68,14 +70,16 @@ namespace POLenTA
                 }
 
 
+
                 // Confront with the other cultures.
 
                 POCatalog poCatalog = new POCatalog();
+
                 foreach (var culture in CultureList)
                 {
                     if (!POLenTA.GetPOCatalog(ref parser, baseFolderPath, locContext, culture, ref poCatalog))
                     {
-                        Console.WriteLine(String.Format("Invalid PO Catalog for culture {0} in context {1}", culture, locContext));
+                        Console.WriteLine(String.Format("Invalid PO Catalog for culture {0} in context {1}, skip to next culture.", culture, locContext));
                         continue;
                     }
                     else
@@ -85,44 +89,72 @@ namespace POLenTA
                             PolentaEntry polentaEntry;
                             if (polentaCatalog.TryGetValue(key.ContextId, out polentaEntry))
                             {
-                                string newText = poCatalog.GetTranslation(key);
-                                int newLength = LengthCalculator.GetLength(newText);
+                                string translation = poCatalog.GetTranslation(key);
+                                int translationLength = LengthCalculator.GetLength(translation);
 
-                                if (newLength > polentaEntry.MaxLength)
+                                if (translationLength > polentaEntry.MaxLength)
                                 {
-                                    polentaEntry.LongestText = newText;
-                                    polentaEntry.MaxLength = newLength;
+                                    polentaEntry.LongestText = translation;
+                                    polentaEntry.MaxLength = translationLength;
                                     polentaEntry.CultureId = culture;
 
-                                    //Console.WriteLine("Longer string found for {0}", key.ContextId);
+                                    // TODO implement stats
 
                                     polentaCatalog[key.ContextId] = polentaEntry;
                                 }
                             }
                             else
                             {
-                                //TODO
+                                // TODO manage exceptions
                             }
                         }
                     }
-
-
                 }
 
 
-                // Create output PO file.
 
+                // Create output PO file with longest translations.
 
-                //Console.WriteLine("DEBUG OUTPUT");
-                //Console.WriteLine();
+                POCatalog outputCatalog = defaultCulturePOCatalog;
 
-                //foreach (var pair in polentaCatalog)
-                //{
-                //    Console.WriteLine(pair.Value.LongestText);
-                //    Console.WriteLine(pair.Value.CultureId);
-                //    Console.WriteLine(pair.Value.MaxLength);
-                //    Console.WriteLine();
-                //}
+                // Update comments.
+                POTranslatorComment comment = (POTranslatorComment) outputCatalog.HeaderComments[0];
+                if (comment != null) 
+                {
+                    comment.Text = String.Format("{0} {1} translation.", locContext, CultureInfo.GetCultureInfo(OutputCulture).EnglishName);
+                }
+                outputCatalog.Language = OutputCulture;
+
+                // Update entries (if needed).
+                foreach (POSingularEntry poEntry in outputCatalog.Values)
+                {
+                    string contextId = poEntry.Key.ContextId;
+
+                    if (polentaCatalog.ContainsKey(contextId) && polentaCatalog[contextId].CultureId != DefaultCulture)
+                    {
+                        poEntry.Translation = polentaCatalog[poEntry.Key.ContextId].LongestText;
+
+                        // TODO implement stats
+                    }
+                    // else keep the default culture's translation.
+                }
+
+                var generator = new POGenerator(new POGeneratorSettings
+                {
+                    IgnoreLongLines = true
+                });;
+
+                string fileName = String.Format("{0}.po", locContext);
+
+                // Encoding should be UTF-8-BOM
+                StreamWriter writer = new StreamWriter(fileName, false, new UTF8Encoding(true));
+
+                generator.Generate(writer, outputCatalog);
+
+                // TODO manage exceptions
+
+                writer.Flush();
+                writer.Close();
             }
 
 
@@ -130,17 +162,8 @@ namespace POLenTA
 
             Console.WriteLine(String.Format("{0}Elapsed time: {1} seconds", Environment.NewLine, stopwatch.Elapsed.ToString(@"ss\.fff")));
 
-            //Console.ReadKey(); //pauses for any key
-            Console.ReadLine(); //pauses for enter key
+            Console.ReadKey(); //pauses for any key
+            // Console.ReadLine(); //pauses for enter key
         }
     }
 }
-
-
-/*
- 
-  Console.WriteLine(key.Id);                      //Kill all the enemies
-                            Console.WriteLine(key.ContextId);               //StringTable_Challenges,CHL_CONDITION_KILLALL
-                            Console.WriteLine(catalog.GetTranslation(key)); //Uccidi tutti i nemici
-                            Console.WriteLine(LengthCalculator.GetLength(catalog.GetTranslation(key)));
- */
