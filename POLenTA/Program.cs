@@ -1,10 +1,8 @@
-﻿using IniFile;
-using Karambolo.PO;
-using System.Collections.ObjectModel;
+﻿using Karambolo.PO;
 using System.Diagnostics;
 using System.Globalization;
+using System.IO;
 using System.Text;
-using System.Text.RegularExpressions;
 
 namespace POLenTA
 {
@@ -14,35 +12,60 @@ namespace POLenTA
         {
             Stopwatch stopwatch = Stopwatch.StartNew();
 
-            PolentaSettings polentaSettings = new PolentaSettings();
+            #region Read and check settings from ini file
 
-            // Read and check settings from ini file.
-            bool bIsParseOk = POLenTA.ParseSettingsIni("Settings.ini", ref polentaSettings);
-            if (!bIsParseOk)
+            PolentaSettings polentaSettings;
+            if (!POLenTA.TryParseSettingsIni("Settings.ini", out polentaSettings))
             {
                 Console.WriteLine("Error parsing Settings.ini. Press any key to exit.");
                 Console.ReadKey();
                 return;
             }
 
-            ILengthCalculator LengthCalculator;
+            ITextLengthCalculator LengthCalculator;
 
-            switch (polentaSettings.LengthCalculatorType)
+            if (polentaSettings.LengthCalculatorType == ETextLengthCalculatorType.NumChar)
             {
-                case ELengthCalculatorType.NumChar:
-                    LengthCalculator = new NumCharLengthCalculator();
-                    break;
-                case ELengthCalculatorType.FontBased:
-                    LengthCalculator = new FontBasedLengthCalculator();
-                    break;
-                default:
-                    throw new Exception("Invalid ELengthCalculatorType");
+                LengthCalculator = new NumCharLengthCalculator();
+            }
+            else if (polentaSettings.LengthCalculatorType == ETextLengthCalculatorType.FontBased)
+            {
+                FontBasedLengthCalculator fontBasedLengthCalculator = new FontBasedLengthCalculator(polentaSettings.DefaultCulture, polentaSettings.DefaultFontData.FilePath);
+                if (string.IsNullOrEmpty(fontBasedLengthCalculator.CurrentCulture))
+                {
+                    Console.WriteLine("TODO problem with fonts");
+                    return;
+                }
+
+                foreach (var fallbackFontData in polentaSettings.FallbackFontDataList)
+                {
+                    fontBasedLengthCalculator.AddFallbackFontData(fallbackFontData.FilePath, fallbackFontData.ScalingFactor);
+                }
+
+                foreach (var cultureToFontData in polentaSettings.CultureToFontDataMap)
+                {
+                    fontBasedLengthCalculator.AddCultureFontData(cultureToFontData.Key, cultureToFontData.Value.FilePath, cultureToFontData.Value.ScalingFactor);
+                }
+
+
+                LengthCalculator = fontBasedLengthCalculator;
+            }
+            else
+            {
+                throw new Exception("Invalid ELengthCalculatorType");
             }
 
-            // For each localization context
+            #endregion Read and check settings from ini file
+
+
+            #region The real POLenTA task
+
+            // For each localization context.
             foreach (var locContext in polentaSettings.LocContextsList)
             {
                 // Read default culture
+
+                LengthCalculator.CurrentCulture = polentaSettings.DefaultCulture;
 
                 POParser parser = new POParser(new POParserSettings
                 {
@@ -50,7 +73,7 @@ namespace POLenTA
                 });
 
                 POCatalog defaultCulturePOCatalog = new POCatalog();
-                if (!POLenTA.GetPOCatalog(ref parser, polentaSettings.LocalizationFolder, locContext, polentaSettings.DefaultCulture, ref defaultCulturePOCatalog))
+                if (!POLenTA.TryGetPOCatalog(ref parser, polentaSettings.LocalizationFolder, locContext, polentaSettings.DefaultCulture, out defaultCulturePOCatalog))
                 {
                     Console.WriteLine("Invalid default PO Catalog");
                     Console.ReadKey();
@@ -67,24 +90,33 @@ namespace POLenTA
 
                 // Confront with the other cultures.
 
-                POCatalog poCatalog = new POCatalog();
+                POCatalog poCatalog;
 
                 foreach (var culture in polentaSettings.CompareCulturesList)
                 {
-                    if (!POLenTA.GetPOCatalog(ref parser, polentaSettings.LocalizationFolder, locContext, culture, ref poCatalog))
+                    if (!POLenTA.TryGetPOCatalog(ref parser, polentaSettings.LocalizationFolder, locContext, culture, out poCatalog))
                     {
-                        Console.WriteLine(String.Format("Invalid PO Catalog for culture {0} in context {1}, skip to next culture.", culture, locContext));
+                        Console.WriteLine(string.Format("Invalid PO Catalog for culture {0} in context {1}, skip to next culture.", culture, locContext));
                         continue;
                     }
                     else
                     {
+                        LengthCalculator.CurrentCulture = culture;
+
                         foreach (POKey key in poCatalog.Keys)
                         {
                             PolentaEntry polentaEntry;
                             if (polentaCatalog.TryGetValue(key.ContextId, out polentaEntry))
                             {
                                 string translation = poCatalog.GetTranslation(key);
-                                int translationLength = LengthCalculator.GetLength(translation);
+                                int translationLength;
+                                if (!LengthCalculator.TryGetLength(translation, out translationLength)) 
+                                    // && (polentaSettings.LengthCalculatorType == ETextLengthCalculatorType.FontBased))
+                                {
+                                    Console.WriteLine(string.Format("Error: font glyph(s) not found for character(s) in the {0} translation of '{1}'.", 
+                                                                    CultureInfo.GetCultureInfo(culture).EnglishName, key.ContextId));
+                                    Console.WriteLine();
+                                }
 
                                 if (translationLength > polentaEntry.MaxLength)
                                 {
@@ -115,7 +147,7 @@ namespace POLenTA
                 POTranslatorComment comment = (POTranslatorComment)outputCatalog.HeaderComments[0];
                 if (comment != null)
                 {
-                    comment.Text = String.Format("{0} {1} translation.", locContext, CultureInfo.GetCultureInfo(polentaSettings.OutputCulture).EnglishName);
+                    comment.Text = string.Format("{0} {1} translation.", locContext, CultureInfo.GetCultureInfo(polentaSettings.OutputCulture).EnglishName);
                 }
                 outputCatalog.Language = polentaSettings.OutputCulture;
 
@@ -138,7 +170,7 @@ namespace POLenTA
                     IgnoreLongLines = true
                 }); ;
 
-                string fileName = String.Format("{0}.po", locContext);
+                string fileName = string.Format("{0}.po", locContext);
 
                 // Encoding should be UTF-8-BOM
                 StreamWriter writer = new StreamWriter(fileName, false, new UTF8Encoding(true));
@@ -151,10 +183,12 @@ namespace POLenTA
                 writer.Close();
             }
 
+            #endregion The real POLenTA task
+
 
             stopwatch.Stop();
 
-            Console.WriteLine(String.Format("{0}Elapsed time: {1} seconds", Environment.NewLine, stopwatch.Elapsed.ToString(@"ss\.fff")));
+            Console.WriteLine(string.Format("{0}Elapsed time: {1} seconds", Environment.NewLine, stopwatch.Elapsed.ToString(@"ss\.fff")));
 
             Console.ReadKey(); //pauses for any key
             // Console.ReadLine(); //pauses for enter key

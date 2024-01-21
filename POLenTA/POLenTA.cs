@@ -1,10 +1,8 @@
 ﻿using IniFile;
 using Karambolo.PO;
-using System;
-using System.Collections.Generic;
-using System.Linq;
+using System.Globalization;
+using System.IO;
 using System.Text;
-using System.Threading.Tasks;
 
 namespace POLenTA
 {
@@ -14,11 +12,26 @@ namespace POLenTA
         public string LongestText { get; set; }
         public int MaxLength { get; set; }
 
-        public PolentaEntry(ref ILengthCalculator lengthCalculator, string cultureId = "en", string text = "")
+        public PolentaEntry(ref ITextLengthCalculator lengthCalculator, string cultureId = "en", string text = "")
         {
             CultureId = cultureId;
             LongestText = text;
-            MaxLength = lengthCalculator.GetLength(LongestText);
+
+            int defaultCultureLength;
+            lengthCalculator.TryGetLength(LongestText, out defaultCultureLength);
+            MaxLength = defaultCultureLength;
+        }
+    }
+
+    public struct PolentaFontData
+    {
+        public string FilePath { get; set; }
+        public float ScalingFactor { get; set; } = 1.0f;
+
+        public PolentaFontData(string path, float scalingFactor = 1.0f)
+        {
+            FilePath = path;
+            ScalingFactor = scalingFactor;
         }
     }
 
@@ -29,18 +42,26 @@ namespace POLenTA
         public string DefaultCulture { get; set; }
         public string OutputCulture { get; set; }
         public List<string> CompareCulturesList { get; set; }
-        public ELengthCalculatorType LengthCalculatorType { get; set; }
+        public ETextLengthCalculatorType LengthCalculatorType { get; set; }
+        public PolentaFontData DefaultFontData { get; set; }
+        public List<PolentaFontData> FallbackFontDataList { get; set; }
+        public Dictionary<string, PolentaFontData> CultureToFontDataMap { get; set; }
     }
 
     internal class POLenTA
     {
-        static public bool ParseSettingsIni(string iniFilePath, ref PolentaSettings polentaSettings)
+        static public bool TryParseSettingsIni(string iniFilePath, out PolentaSettings polentaSettings)
         {
             bool bIsParseOk = true;
 
+            polentaSettings = new PolentaSettings();
+            polentaSettings.FallbackFontDataList = new List<PolentaFontData>();
+            polentaSettings.CultureToFontDataMap = new Dictionary<string, PolentaFontData>();
+
             var ini = new Ini(iniFilePath);
 
-            // Project section
+            #region Project section
+
             Section ProjectSection = ini["Project"];
 
             polentaSettings.LocalizationFolder = ProjectSection["LocalizationFolder"].ToString();
@@ -54,14 +75,17 @@ namespace POLenTA
             {
                 bIsParseOk = false;
             }
-            polentaSettings.LocContextsList = POLenTA.ExtractStringListFromIniString(ref LocContextsListStr, ',');
+            polentaSettings.LocContextsList = POLenTA.ExtractStringListFromIniString(LocContextsListStr, ',');
             if (polentaSettings.LocContextsList.Count == 0)
             {
                 bIsParseOk = false;
             }
 
+            #endregion Project section
 
-            // Cultures section
+
+            #region Cultures section
+
             Section CulturesSection = ini["Cultures"];
 
             polentaSettings.DefaultCulture = CulturesSection["DefaultCulture"].ToString();
@@ -81,7 +105,7 @@ namespace POLenTA
             {
                 bIsParseOk = false;
             }
-            polentaSettings.CompareCulturesList = POLenTA.ExtractStringListFromIniString(ref CompareCulturesListStr, ',');
+            polentaSettings.CompareCulturesList = POLenTA.ExtractStringListFromIniString(CompareCulturesListStr, ',');
             if (polentaSettings.CompareCulturesList.Count < 1)
             {
                 bIsParseOk = false;
@@ -93,10 +117,81 @@ namespace POLenTA
                 Console.WriteLine("Output culture shouldn't be in the list of the cultures selected for compare.");
             }
 
+            #endregion Cultures section
 
-            // POLenTA section
+
+            #region POLenTA section
+
             Section POLenTASection = ini["POLenTA"];
-            polentaSettings.LengthCalculatorType = POLenTASection["LengthCalculatorType"].AsEnum<ELengthCalculatorType>();
+            polentaSettings.LengthCalculatorType = POLenTASection["LengthCalculatorType"].AsEnum<ETextLengthCalculatorType>();
+
+            bool bIsFontBased = polentaSettings.LengthCalculatorType == ETextLengthCalculatorType.FontBased;
+            if (bIsFontBased)
+            {
+                string fontDataString = POLenTASection["DefaultFont"];
+
+                PolentaFontData defaultFontData;
+                if (!TryGetPolentaFontDataFromString(fontDataString, out defaultFontData))
+                {
+                    bIsParseOk = false;
+                    Console.WriteLine("Can't parse default font.");
+                }
+
+                polentaSettings.DefaultFontData = defaultFontData;
+            }
+
+            #endregion POLenTA section
+
+            if (bIsFontBased)
+            {
+                #region Fallback Fonts section
+
+                Section FallbackFontsSection = ini["FallbackFonts"];
+                if (FallbackFontsSection != null)
+                {
+                    for (int i = 0; i < (FallbackFontsSection.Count() - 1); ++i)
+                    {
+                        string fontDataString = FallbackFontsSection[i].Value;
+
+                        PolentaFontData polentaFontData;
+                        if (!TryGetPolentaFontDataFromString(fontDataString, out polentaFontData))
+                        {
+                            bIsParseOk = false;
+                            Console.WriteLine(string.Format("Can't parse fallback font at index '{0}'.", i));
+                            continue;
+                        }
+
+                        polentaSettings.FallbackFontDataList.Add(polentaFontData);
+                    }
+                }
+
+                #endregion Fallback Fonts section
+
+
+                #region Culture Specific Fonts section
+
+                Section CultureSpecificFontsSection = ini["CultureSpecificFonts"];
+                if (CultureSpecificFontsSection != null)
+                {
+                    for (int i = 0; i < (CultureSpecificFontsSection.Count() - 1); ++i)
+                    {
+                        string cultureCode = CultureSpecificFontsSection[i].Name;
+                        string fontDataString = CultureSpecificFontsSection[i].Value;
+
+                        PolentaFontData polentaFontData;
+                        if (!TryGetPolentaFontDataFromString(fontDataString, out polentaFontData))
+                        {
+                            bIsParseOk = false;
+                            Console.WriteLine(string.Format("Can't parse specific font for culture '{0}'.", cultureCode));
+                            continue;
+                        }
+
+                        polentaSettings.CultureToFontDataMap.Add(cultureCode, polentaFontData);
+                    }
+                }
+
+                #endregion Culture Specific Fonts section
+            }
 
             return bIsParseOk;
         }
@@ -115,14 +210,34 @@ namespace POLenTA
             return builder.ToString();
         }
 
-        static public List<string> ExtractStringListFromIniString(ref string IniString, char separator)
+        static public List<string> ExtractStringListFromIniString(string IniString, char separator)
         {
             return new List<string>(IniString.Split(separator, StringSplitOptions.TrimEntries));
         }
 
-        static public bool GetPOCatalog(ref POParser parser, string baseFolderPath, string locContext, string culture, ref POCatalog OutPOCatalog)
+        static public bool TryGetPolentaFontDataFromString(string fontDataString, out PolentaFontData fontData)
         {
-            string poFilePath = String.Format(baseFolderPath + "\\{0}\\{1}\\{0}.po", locContext, culture);
+            List<string> fontStringParams = POLenTA.ExtractStringListFromIniString(fontDataString, ',');
+
+            int stringParamsNum = fontStringParams.Count();
+            if (stringParamsNum >= 1)
+            {
+                string filePath = fontStringParams[0];
+                float scalingFactor = (stringParamsNum == 1) ? 1.0f : float.Parse(fontStringParams[1], CultureInfo.InvariantCulture);
+
+                // Parameters after the second aren't supported and will be ignored.
+
+                fontData = new PolentaFontData(filePath, scalingFactor);
+                return true;
+            }
+
+            fontData = new PolentaFontData("invalid");
+            return false;
+        }
+
+        static public bool TryGetPOCatalog(ref POParser parser, string baseFolderPath, string locContext, string culture, out POCatalog poCatalog)
+        {
+            string poFilePath = string.Format(baseFolderPath + "\\{0}\\{1}\\{0}.po", locContext, culture);
             TextReader reader = File.OpenText(poFilePath);
 
             // TODO manage exceptions
@@ -130,15 +245,16 @@ namespace POLenTA
             POParseResult parseResult = parser.Parse(reader);
             reader.Close();
 
-            Console.WriteLine(String.Format("Parsed po file with path {0}", poFilePath));
+            Console.WriteLine(string.Format("Parsed po file with path {0}", poFilePath));
             Console.WriteLine();
 
             if (parseResult.Success)
             {
-                OutPOCatalog = parseResult.Catalog;
+                poCatalog = parseResult.Catalog;
                 return true;
             }
 
+            poCatalog = new POCatalog();
             return false;
         }
     }
