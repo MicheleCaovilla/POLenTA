@@ -7,7 +7,12 @@
     <Nullable>enable</Nullable>
     <StartupObject>POLenTA.Program</StartupObject>
     <UseWPF>True</UseWPF>
+    <ApplicationIcon>Icon.ico</ApplicationIcon>
   </PropertyGroup>
+
+  <ItemGroup>
+    <Content Include="Icon.ico" />
+  </ItemGroup>
 
   <ItemGroup>
     <PackageReference Include="IniFile.NET" Version="1.6.0" />
