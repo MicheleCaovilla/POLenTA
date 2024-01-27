@@ -24,11 +24,11 @@ namespace POLenTA
 
             ITextLengthCalculator LengthCalculator;
 
-            if (polentaSettings.LengthCalculatorType == ETextLengthCalculatorType.NumChar)
+            if (polentaSettings.TextLengthCalculatorType == ETextLengthCalculatorType.NumChars)
             {
                 LengthCalculator = new NumCharLengthCalculator();
             }
-            else if (polentaSettings.LengthCalculatorType == ETextLengthCalculatorType.FontBased)
+            else if (polentaSettings.TextLengthCalculatorType == ETextLengthCalculatorType.FontBased)
             {
                 FontBasedLengthCalculator fontBasedLengthCalculator = new FontBasedLengthCalculator(polentaSettings.DefaultCulture, polentaSettings.DefaultFontData.FilePath);
                 if (string.IsNullOrEmpty(fontBasedLengthCalculator.CurrentCulture))

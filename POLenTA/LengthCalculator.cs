@@ -4,7 +4,7 @@ namespace POLenTA
 {
     public enum ETextLengthCalculatorType
     {
-        NumChar,
+        NumChars,
         FontBased
     }
     public interface ITextLengthCalculator
@@ -132,9 +132,9 @@ namespace POLenTA
             return false;
         }
 
-        public bool TryGetLength(string text, out int lenght)
+        public bool TryGetLength(string text, out int length)
         {
-            lenght = 0;
+            length = 0;
 
             bool bAllCharsFound = true;
 
@@ -147,7 +147,7 @@ namespace POLenTA
                     int glyphLength;
                     if (GetGlyphLength(ref fontData, c, out glyphLength))
                     {
-                        lenght += glyphLength;
+                        length += glyphLength;
                     }
                     else
                     {
@@ -158,7 +158,7 @@ namespace POLenTA
                             FontData fallbackFontData = FallbackFontDataList[i];
                             if (GetGlyphLength(ref fallbackFontData, c, out glyphLength))
                             {
-                                lenght += glyphLength;
+                                length += glyphLength;
                                 bFound = true;
                             }
                         }

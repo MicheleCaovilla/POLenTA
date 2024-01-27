@@ -42,7 +42,7 @@ namespace POLenTA
         public string DefaultCulture { get; set; }
         public string OutputCulture { get; set; }
         public List<string> CompareCulturesList { get; set; }
-        public ETextLengthCalculatorType LengthCalculatorType { get; set; }
+        public ETextLengthCalculatorType TextLengthCalculatorType { get; set; }
         public PolentaFontData DefaultFontData { get; set; }
         public List<PolentaFontData> FallbackFontDataList { get; set; }
         public Dictionary<string, PolentaFontData> CultureToFontDataMap { get; set; }
@@ -123,9 +123,9 @@ namespace POLenTA
             #region POLenTA section
 
             Section POLenTASection = ini["POLenTA"];
-            polentaSettings.LengthCalculatorType = POLenTASection["LengthCalculatorType"].AsEnum<ETextLengthCalculatorType>();
+            polentaSettings.TextLengthCalculatorType = POLenTASection["TextLengthCalculatorType"].AsEnum<ETextLengthCalculatorType>();
 
-            bool bIsFontBased = polentaSettings.LengthCalculatorType == ETextLengthCalculatorType.FontBased;
+            bool bIsFontBased = polentaSettings.TextLengthCalculatorType == ETextLengthCalculatorType.FontBased;
             if (bIsFontBased)
             {
                 string fontDataString = POLenTASection["DefaultFont"];
