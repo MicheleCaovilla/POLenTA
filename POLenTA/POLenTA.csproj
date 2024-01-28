@@ -17,6 +17,7 @@
   <ItemGroup>
     <PackageReference Include="IniFile.NET" Version="1.6.0" />
     <PackageReference Include="Karambolo.PO.Minimal" Version="1.11.0" />
+    <PackageReference Include="NLog" Version="5.2.8" />
   </ItemGroup>
 
 </Project>

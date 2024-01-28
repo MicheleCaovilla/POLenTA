@@ -1,4 +1,5 @@
-﻿using System.Windows.Media;
+﻿using System.Text.RegularExpressions;
+using System.Windows.Media;
 
 namespace POLenTA
 {
@@ -7,6 +8,7 @@ namespace POLenTA
         NumChars,
         FontBased
     }
+
     public interface ITextLengthCalculator
     {
         public bool TryGetLength(string text, out int length);
@@ -23,6 +25,7 @@ namespace POLenTA
             return true;
         }
     }
+
     class FontBasedLengthCalculator : ITextLengthCalculator
     {
         private struct FontData
@@ -36,6 +39,8 @@ namespace POLenTA
                 ScalingFactor = scalingFactor;
             }
         }
+
+        private static readonly NLog.Logger Logger = NLog.LogManager.GetCurrentClassLogger();
 
         private string? DefaultCulture;
 
@@ -51,7 +56,6 @@ namespace POLenTA
                 }
             }
         }
-
 
         private Dictionary<string, FontData> CultureToFontDataMap = new();
         private List<FontData> FallbackFontDataList = new();
@@ -86,7 +90,7 @@ namespace POLenTA
                 }
             }
 
-            // TODO log
+            Logger.Error("Couldn't loading font for culture '{0}'. Skipped.", cultureCode);
             return false;
         }
 
@@ -105,9 +109,7 @@ namespace POLenTA
                 return true;
             }
 
-            Console.WriteLine("Problem loading fallback font");
-
-            // TODO log
+            Logger.Error("Couldn't loading fallback font. Skipped.");
             return false;
         }
 
@@ -124,11 +126,13 @@ namespace POLenTA
                 if (typefaces.First().TryGetGlyphTypeface(out GlyphTypeface gtf))
                 {
                     glyphTypeface = gtf;
+
+                    Logger.Info("Font '{0}' loaded.", fontFamilies.First().FamilyNames.First().Value);
                     return true;
                 }
             }
 
-            Console.WriteLine(string.Format("Problem loading font from path \"{0}\"", fontPath));
+            Logger.Error("Problem loading font from path '{0}'.", fontPath);
             return false;
         }
 
@@ -165,7 +169,7 @@ namespace POLenTA
 
                         if (!bFound)
                         {
-                            Console.WriteLine(string.Format("Can't find char '{0}' in any font.", c));
+                            Logger.Error("Can't find the character '{0}' in any font, check at index {1}.", c, i+1);
                         }
 
                         bAllCharsFound &= bFound;

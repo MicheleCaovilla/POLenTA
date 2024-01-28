@@ -1,5 +1,6 @@
 ﻿using IniFile;
 using Karambolo.PO;
+using NLog;
 using System.Globalization;
 using System.IO;
 using System.Text;
@@ -50,8 +51,12 @@ namespace POLenTA
 
     internal class POLenTA
     {
+        private static readonly NLog.Logger Logger = NLog.LogManager.GetCurrentClassLogger();
+
         static public bool TryParseSettingsIni(string iniFilePath, out PolentaSettings polentaSettings)
         {
+            Logger.Info("Start parsing Setting.ini.");
+
             bool bIsParseOk = true;
 
             polentaSettings = new PolentaSettings();
@@ -67,17 +72,20 @@ namespace POLenTA
             polentaSettings.LocalizationFolder = ProjectSection["LocalizationFolder"].ToString();
             if (string.IsNullOrEmpty(polentaSettings.LocalizationFolder))
             {
+                Logger.Error("Invalid 'LocalizationFolder' in section 'Project'.");
                 bIsParseOk = false;
             }
 
             string LocContextsListStr = ProjectSection["LocalizationContexts"].ToString();
             if (string.IsNullOrEmpty(LocContextsListStr))
             {
+                Logger.Error("Invalid 'LocalizationContexts' in section 'Project'.");
                 bIsParseOk = false;
             }
             polentaSettings.LocContextsList = POLenTA.ExtractStringListFromIniString(LocContextsListStr, ',');
             if (polentaSettings.LocContextsList.Count == 0)
             {
+                Logger.Error("No localization context declared. Please check 'LocalizationContexts' in section 'Project'.");
                 bIsParseOk = false;
             }
 
@@ -91,30 +99,41 @@ namespace POLenTA
             polentaSettings.DefaultCulture = CulturesSection["DefaultCulture"].ToString();
             if (string.IsNullOrEmpty(polentaSettings.DefaultCulture))
             {
+                Logger.Error("Invalid 'DefaultCulture' in section 'Cultures'.");
                 bIsParseOk = false;
             }
 
             polentaSettings.OutputCulture = CulturesSection["OutputCulture"].ToString();
             if (string.IsNullOrEmpty(polentaSettings.OutputCulture))
             {
+                Logger.Error("Invalid 'OutputCulture' in section 'Cultures'.");
                 bIsParseOk = false;
             }
 
             string CompareCulturesListStr = CulturesSection["CompareCultures"].ToString();
             if (string.IsNullOrEmpty(CompareCulturesListStr))
             {
+                Logger.Error("Invalid 'CompareCultures' in section 'Cultures'.");
                 bIsParseOk = false;
             }
             polentaSettings.CompareCulturesList = POLenTA.ExtractStringListFromIniString(CompareCulturesListStr, ',');
-            if (polentaSettings.CompareCulturesList.Count < 1)
+            if (polentaSettings.CompareCulturesList.Count == 0)
             {
+                Logger.Error("No culture selected for compare. Please check 'CompareCultures' in section 'Cultures'.");
                 bIsParseOk = false;
-                Console.WriteLine("No culture selected for compare.");
             }
-            if (polentaSettings.CompareCulturesList.Contains(polentaSettings.OutputCulture))
+            else
             {
-                bIsParseOk = false;
-                Console.WriteLine("Output culture shouldn't be in the list of the cultures selected for compare.");
+                if (polentaSettings.CompareCulturesList.Contains(polentaSettings.DefaultCulture))
+                {
+                    Logger.Error("Default culture shouldn't be in the list of the cultures selected for compare. Please check 'CompareCultures' in section 'Cultures'.");
+                    bIsParseOk = false;
+                }
+                if (polentaSettings.CompareCulturesList.Contains(polentaSettings.OutputCulture))
+                {
+                    Logger.Error("Output culture shouldn't be in the list of the cultures selected for compare. Please check 'CompareCultures' in section 'Cultures'.");
+                    bIsParseOk = false;
+                }
             }
 
             #endregion Cultures section
@@ -133,14 +152,15 @@ namespace POLenTA
                 PolentaFontData defaultFontData;
                 if (!TryGetPolentaFontDataFromString(fontDataString, out defaultFontData))
                 {
+                    Logger.Error("Invalid 'DefaultFont' in section 'POLenTA'.");
                     bIsParseOk = false;
-                    Console.WriteLine("Can't parse default font.");
                 }
 
                 polentaSettings.DefaultFontData = defaultFontData;
             }
 
             #endregion POLenTA section
+
 
             if (bIsFontBased)
             {
@@ -156,8 +176,8 @@ namespace POLenTA
                         PolentaFontData polentaFontData;
                         if (!TryGetPolentaFontDataFromString(fontDataString, out polentaFontData))
                         {
+                            Logger.Error("Invalid fallback font number {0}' in section 'FallbackFonts'.", i + 1);
                             bIsParseOk = false;
-                            Console.WriteLine(string.Format("Can't parse fallback font at index '{0}'.", i));
                             continue;
                         }
 
@@ -181,8 +201,8 @@ namespace POLenTA
                         PolentaFontData polentaFontData;
                         if (!TryGetPolentaFontDataFromString(fontDataString, out polentaFontData))
                         {
+                            Logger.Error("Can't parse specific font path for culture '{0}' in section 'CultureSpecificFonts'. Skipped.", cultureCode);
                             bIsParseOk = false;
-                            Console.WriteLine(string.Format("Can't parse specific font for culture '{0}'.", cultureCode));
                             continue;
                         }
 
@@ -193,6 +213,7 @@ namespace POLenTA
                 #endregion Culture Specific Fonts section
             }
 
+            Logger.Info("End parsing Setting.ini." + Environment.NewLine);
             return bIsParseOk;
         }
 
@@ -231,6 +252,8 @@ namespace POLenTA
                 return true;
             }
 
+            Logger.Error("Can't parse font info from '{0}'.", fontDataString);
+
             fontData = new PolentaFontData("invalid");
             return false;
         }
@@ -245,14 +268,15 @@ namespace POLenTA
             POParseResult parseResult = parser.Parse(reader);
             reader.Close();
 
-            Console.WriteLine(string.Format("Parsed po file with path {0}", poFilePath));
-            Console.WriteLine();
+            Logger.Info("Parsing PO file '{0}'.", poFilePath);
 
             if (parseResult.Success)
             {
                 poCatalog = parseResult.Catalog;
                 return true;
             }
+
+            Logger.Error("Error parsing PO file.", poFilePath);
 
             poCatalog = new POCatalog();
             return false;
