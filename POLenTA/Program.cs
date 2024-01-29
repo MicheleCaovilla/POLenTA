@@ -25,7 +25,7 @@ namespace POLenTA
             var logFile = new NLog.Targets.FileTarget("logFile")
             {
                 // Create a new file with date time at every execution.
-                FileName = "${cached:cached=true:Inner=${basedir}/Logs/POLenTA_${date:format=yyyy-MM-dd_hh.mm.ss}}.log",
+                FileName = "${cached:cached=true:Inner=${basedir}/Logs/POLenTA_${date:format=yyyy-MM-dd_HH.mm.ss}}.log",
                 Layout = @"${date} ${level}: ${message}"
             };
 
@@ -43,7 +43,7 @@ namespace POLenTA
             PolentaSettings polentaSettings;
             if (!POLenTA.TryParseSettingsIni("Settings.ini", out polentaSettings))
             {
-                Logger.Error("Error parsing Settings.ini. Operation aborted.");
+                Logger.Error("Invalid Settings.ini. Operation aborted.");
                 return;
             }
 
@@ -79,7 +79,9 @@ namespace POLenTA
             }
             else
             {
-                throw new Exception("Invalid ELengthCalculatorType");
+                Logger.Error("The program can't handle a '{0}' text length calculator.", polentaSettings.TextLengthCalculatorType.ToString());
+                Logger.Error("Ask to a programmer to fix. Operation aborted.");
+                return;
             }
 
             #endregion Read and check settings from ini file
@@ -96,10 +98,7 @@ namespace POLenTA
 
                 LengthCalculator.CurrentCulture = polentaSettings.DefaultCulture;
 
-                POParser parser = new POParser(new POParserSettings
-                {
-                    // parser options...
-                });
+                POParser parser = new POParser(new POParserSettings { });
 
                 POCatalog defaultCulturePOCatalog = new POCatalog();
                 if (!POLenTA.TryGetPOCatalog(ref parser, polentaSettings.LocalizationFolder, locContext, polentaSettings.DefaultCulture, out defaultCulturePOCatalog))
@@ -141,7 +140,7 @@ namespace POLenTA
                                 if (!LengthCalculator.TryGetLength(translation, out translationLength))
                                 // && (polentaSettings.LengthCalculatorType == ETextLengthCalculatorType.FontBased))
                                 {
-                                    Logger.Error("Font glyph(s) not found for character(s) in the {0} translation of '{1}'." + Environment.NewLine,
+                                    Logger.Error("Font glyph(s) not found for character(s) in the {0} translation of '{1}'.",
                                        CultureInfo.GetCultureInfo(culture).EnglishName, key.ContextId);
                                 }
 
@@ -201,11 +200,19 @@ namespace POLenTA
                 string fileName = string.Format("{0}.po", locContext);
 
                 // Encoding should be UTF-8-BOM
-                StreamWriter writer = new StreamWriter(fileName, false, new UTF8Encoding(true));
+                StreamWriter writer;
+                try
+                {
+                    writer = new StreamWriter(fileName, false, new UTF8Encoding(true));
+                }
+                catch (Exception ex)
+                {
+                    Logger.Error("Can't write output PO file generated for context '{0}'. Skipped.", locContext);
+                    Logger.Error("Exception: {0}." , ex);
+                    continue;
+                }
 
                 generator.Generate(writer, outputCatalog);
-
-                // TODO manage exceptions
 
                 writer.Flush();
                 writer.Close();

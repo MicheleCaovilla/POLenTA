@@ -146,8 +146,10 @@ namespace POLenTA
             {
                 FontData fontData = CultureToFontDataMap[CurrentCulture];
 
-                foreach (char c in text)
+                for (int i = 0; i < text.Length; ++i)
                 {
+                    char c = text[i];
+
                     int glyphLength;
                     if (GetGlyphLength(ref fontData, c, out glyphLength))
                     {
@@ -157,9 +159,9 @@ namespace POLenTA
                     {
                         bool bFound = false;
 
-                        for (int i = 0; !bFound && i < FallbackFontDataList.Count; i++)
+                        for (int j = 0; !bFound && j < FallbackFontDataList.Count; ++j)
                         {
-                            FontData fallbackFontData = FallbackFontDataList[i];
+                            FontData fallbackFontData = FallbackFontDataList[j];
                             if (GetGlyphLength(ref fallbackFontData, c, out glyphLength))
                             {
                                 length += glyphLength;

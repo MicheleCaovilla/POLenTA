@@ -142,7 +142,16 @@ namespace POLenTA
             #region POLenTA section
 
             Section POLenTASection = ini["POLenTA"];
-            polentaSettings.TextLengthCalculatorType = POLenTASection["TextLengthCalculatorType"].AsEnum<ETextLengthCalculatorType>();
+            PropertyValue calculatorType = POLenTASection["TextLengthCalculatorType"];
+            try
+            {
+                polentaSettings.TextLengthCalculatorType = calculatorType.AsEnum<ETextLengthCalculatorType>();
+            }
+            catch
+            {
+                Logger.Error("Invalid 'TextLengthCalculatorType' in section 'POLenTA'.");
+                bIsParseOk = false;
+            }
 
             bool bIsFontBased = polentaSettings.TextLengthCalculatorType == ETextLengthCalculatorType.FontBased;
             if (bIsFontBased)
@@ -169,7 +178,7 @@ namespace POLenTA
                 Section FallbackFontsSection = ini["FallbackFonts"];
                 if (FallbackFontsSection != null)
                 {
-                    for (int i = 0; i < (FallbackFontsSection.Count() - 1); ++i)
+                    for (int i = 0; i < (FallbackFontsSection.Count()); ++i)
                     {
                         string fontDataString = FallbackFontsSection[i].Value;
 
@@ -222,7 +231,7 @@ namespace POLenTA
         {
             var builder = new StringBuilder();
 
-            for (int i = 0; i < (list.Count - 1); i++)
+            for (int i = 0; i < (list.Count - 1); ++i)
             {
                 builder.Append(list[i]).Append(separator);
             }
@@ -261,9 +270,19 @@ namespace POLenTA
         static public bool TryGetPOCatalog(ref POParser parser, string baseFolderPath, string locContext, string culture, out POCatalog poCatalog)
         {
             string poFilePath = string.Format(baseFolderPath + "\\{0}\\{1}\\{0}.po", locContext, culture);
-            TextReader reader = File.OpenText(poFilePath);
 
-            // TODO manage exceptions
+            TextReader reader;
+            try
+            {
+                reader = File.OpenText(poFilePath);
+            }
+            catch (Exception ex)
+            {
+                Logger.Error("Can't read PO file '{0}'. Exception: {1}.", poFilePath, ex);
+
+                poCatalog = new POCatalog();
+                return false;
+            }
 
             POParseResult parseResult = parser.Parse(reader);
             reader.Close();
@@ -276,7 +295,7 @@ namespace POLenTA
                 return true;
             }
 
-            Logger.Error("Error parsing PO file.", poFilePath);
+            Logger.Error("Invalid PO file.");
 
             poCatalog = new POCatalog();
             return false;
