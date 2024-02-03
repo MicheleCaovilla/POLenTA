@@ -112,7 +112,7 @@ namespace POLenTA
 
                 foreach (var key in defaultCulturePOCatalog.Keys)
                 {
-                    polentaCatalog.Add(key.ContextId, new PolentaEntry(ref LengthCalculator, polentaSettings.DefaultCulture, defaultCulturePOCatalog.GetTranslation(key)));
+                    polentaCatalog.Add(key.ContextId, new PolentaEntry(ref LengthCalculator, key.ContextId, polentaSettings.DefaultCulture, defaultCulturePOCatalog.GetTranslation(key)));
                 }
 
 

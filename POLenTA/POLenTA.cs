@@ -9,17 +9,23 @@ namespace POLenTA
 {
     public struct PolentaEntry
     {
+        private static readonly NLog.Logger Logger = NLog.LogManager.GetCurrentClassLogger();
+
         public string CultureId { get; set; }
         public string LongestText { get; set; }
         public int MaxLength { get; set; }
 
-        public PolentaEntry(ref ITextLengthCalculator lengthCalculator, string cultureId = "en", string text = "")
+        public PolentaEntry(ref ITextLengthCalculator lengthCalculator, string TextId, string cultureId = "en", string text = "")
         {
             CultureId = cultureId;
             LongestText = text;
 
             int defaultCultureLength;
-            lengthCalculator.TryGetLength(LongestText, out defaultCultureLength);
+            if(!lengthCalculator.TryGetLength(LongestText, out defaultCultureLength))
+            {
+                Logger.Error("Font glyph(s) not found for character(s) in the {0} translation of '{1}'.",
+                   CultureInfo.GetCultureInfo(cultureId).EnglishName, TextId);
+            }
             MaxLength = defaultCultureLength;
         }
     }
