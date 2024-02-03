@@ -21,7 +21,7 @@ namespace POLenTA
             LongestText = text;
 
             int defaultCultureLength;
-            if(!lengthCalculator.TryGetLength(LongestText, out defaultCultureLength))
+            if (!lengthCalculator.TryGetLength(LongestText, out defaultCultureLength))
             {
                 Logger.Error("Font glyph(s) not found for character(s) in the {0} translation of '{1}'.",
                    CultureInfo.GetCultureInfo(cultureId).EnglishName, TextId);
@@ -73,72 +73,84 @@ namespace POLenTA
 
             #region Project section
 
-            Section ProjectSection = ini["Project"];
-
-            polentaSettings.LocalizationFolder = ProjectSection["LocalizationFolder"].ToString();
-            if (string.IsNullOrEmpty(polentaSettings.LocalizationFolder))
+            if (!ini.TryGetValue("Project", out Section ProjectSection))
             {
-                Logger.Error("Invalid 'LocalizationFolder' in section 'Project'.");
+                Logger.Error("Missing 'Project' section.");
                 bIsParseOk = false;
             }
-
-            string LocContextsListStr = ProjectSection["LocalizationContexts"].ToString();
-            if (string.IsNullOrEmpty(LocContextsListStr))
+            else
             {
-                Logger.Error("Invalid 'LocalizationContexts' in section 'Project'.");
-                bIsParseOk = false;
-            }
-            polentaSettings.LocContextsList = POLenTA.ExtractStringListFromIniString(LocContextsListStr, ',');
-            if (polentaSettings.LocContextsList.Count == 0)
-            {
-                Logger.Error("No localization context declared. Please check 'LocalizationContexts' in section 'Project'.");
-                bIsParseOk = false;
-            }
+                polentaSettings.LocalizationFolder = ProjectSection["LocalizationFolder"].ToString();
+                if (string.IsNullOrEmpty(polentaSettings.LocalizationFolder))
+                {
+                    Logger.Error("Invalid 'LocalizationFolder' in section 'Project'.");
+                    bIsParseOk = false;
+                }
 
+                string LocContextsListStr = ProjectSection["LocalizationContexts"].ToString();
+                if (string.IsNullOrEmpty(LocContextsListStr))
+                {
+                    Logger.Error("Invalid 'LocalizationContexts' in section 'Project'.");
+                    bIsParseOk = false;
+                }
+
+                polentaSettings.LocContextsList = POLenTA.ExtractStringListFromIniString(LocContextsListStr, ',');
+                if (polentaSettings.LocContextsList.Count == 0)
+                {
+                    Logger.Error("No localization context declared. Please check 'LocalizationContexts' in section 'Project'.");
+                    bIsParseOk = false;
+                }
+            }
             #endregion Project section
 
 
             #region Cultures section
 
-            Section CulturesSection = ini["Cultures"];
-
-            polentaSettings.DefaultCulture = CulturesSection["DefaultCulture"].ToString();
-            if (string.IsNullOrEmpty(polentaSettings.DefaultCulture))
+            if (!ini.TryGetValue("Cultures", out Section CulturesSection))
             {
-                Logger.Error("Invalid 'DefaultCulture' in section 'Cultures'.");
-                bIsParseOk = false;
-            }
-
-            polentaSettings.OutputCulture = CulturesSection["OutputCulture"].ToString();
-            if (string.IsNullOrEmpty(polentaSettings.OutputCulture))
-            {
-                Logger.Error("Invalid 'OutputCulture' in section 'Cultures'.");
-                bIsParseOk = false;
-            }
-
-            string CompareCulturesListStr = CulturesSection["CompareCultures"].ToString();
-            if (string.IsNullOrEmpty(CompareCulturesListStr))
-            {
-                Logger.Error("Invalid 'CompareCultures' in section 'Cultures'.");
-                bIsParseOk = false;
-            }
-            polentaSettings.CompareCulturesList = POLenTA.ExtractStringListFromIniString(CompareCulturesListStr, ',');
-            if (polentaSettings.CompareCulturesList.Count == 0)
-            {
-                Logger.Error("No culture selected for compare. Please check 'CompareCultures' in section 'Cultures'.");
+                Logger.Error("Missing 'Cultures' section.");
                 bIsParseOk = false;
             }
             else
             {
-                if (polentaSettings.CompareCulturesList.Contains(polentaSettings.DefaultCulture))
+                polentaSettings.DefaultCulture = CulturesSection["DefaultCulture"].ToString();
+                if (string.IsNullOrEmpty(polentaSettings.DefaultCulture))
                 {
-                    Logger.Error("Default culture shouldn't be in the list of the cultures selected for compare. Please check 'CompareCultures' in section 'Cultures'.");
+                    Logger.Error("Invalid 'DefaultCulture' in section 'Cultures'.");
                     bIsParseOk = false;
                 }
-                if (polentaSettings.CompareCulturesList.Contains(polentaSettings.OutputCulture))
+
+                polentaSettings.OutputCulture = CulturesSection["OutputCulture"].ToString();
+                if (string.IsNullOrEmpty(polentaSettings.OutputCulture))
                 {
-                    Logger.Error("Output culture shouldn't be in the list of the cultures selected for compare. Please check 'CompareCultures' in section 'Cultures'.");
+                    Logger.Error("Invalid 'OutputCulture' in section 'Cultures'.");
                     bIsParseOk = false;
+                }
+
+                string CompareCulturesListStr = CulturesSection["CompareCultures"].ToString();
+                if (string.IsNullOrEmpty(CompareCulturesListStr))
+                {
+                    Logger.Error("Invalid 'CompareCultures' in section 'Cultures'.");
+                    bIsParseOk = false;
+                }
+                polentaSettings.CompareCulturesList = POLenTA.ExtractStringListFromIniString(CompareCulturesListStr, ',');
+                if (polentaSettings.CompareCulturesList.Count == 0)
+                {
+                    Logger.Error("No culture selected for compare. Please check 'CompareCultures' in section 'Cultures'.");
+                    bIsParseOk = false;
+                }
+                else
+                {
+                    if (polentaSettings.CompareCulturesList.Contains(polentaSettings.DefaultCulture))
+                    {
+                        Logger.Error("Default culture shouldn't be in the list of the cultures selected for compare. Please check 'CompareCultures' in section 'Cultures'.");
+                        bIsParseOk = false;
+                    }
+                    if (polentaSettings.CompareCulturesList.Contains(polentaSettings.OutputCulture))
+                    {
+                        Logger.Error("Output culture shouldn't be in the list of the cultures selected for compare. Please check 'CompareCultures' in section 'Cultures'.");
+                        bIsParseOk = false;
+                    }
                 }
             }
 
@@ -147,31 +159,40 @@ namespace POLenTA
 
             #region POLenTA section
 
-            Section POLenTASection = ini["POLenTA"];
-            PropertyValue calculatorType = POLenTASection["TextLengthCalculatorType"];
-            try
+            bool bIsFontBased = false;
+
+            if (!ini.TryGetValue("POLenTA", out Section POLenTASection))
             {
-                polentaSettings.TextLengthCalculatorType = calculatorType.AsEnum<ETextLengthCalculatorType>();
-            }
-            catch
-            {
-                Logger.Error("Invalid 'TextLengthCalculatorType' in section 'POLenTA'.");
+                Logger.Error("Missing 'POLenTA' section.");
                 bIsParseOk = false;
             }
-
-            bool bIsFontBased = polentaSettings.TextLengthCalculatorType == ETextLengthCalculatorType.FontBased;
-            if (bIsFontBased)
+            else
             {
-                string fontDataString = POLenTASection["DefaultFont"];
-
-                PolentaFontData defaultFontData;
-                if (!TryGetPolentaFontDataFromString(fontDataString, out defaultFontData))
+                PropertyValue calculatorType = POLenTASection["TextLengthCalculatorType"];
+                try
                 {
-                    Logger.Error("Invalid 'DefaultFont' in section 'POLenTA'.");
+                    polentaSettings.TextLengthCalculatorType = calculatorType.AsEnum<ETextLengthCalculatorType>();
+                }
+                catch
+                {
+                    Logger.Error("Invalid 'TextLengthCalculatorType' in section 'POLenTA'.");
                     bIsParseOk = false;
                 }
 
-                polentaSettings.DefaultFontData = defaultFontData;
+                bIsFontBased = polentaSettings.TextLengthCalculatorType == ETextLengthCalculatorType.FontBased;
+                if (bIsFontBased)
+                {
+                    string fontDataString = POLenTASection["DefaultFont"];
+
+                    PolentaFontData defaultFontData;
+                    if (!TryGetPolentaFontDataFromString(fontDataString, out defaultFontData))
+                    {
+                        Logger.Error("Invalid 'DefaultFont' in section 'POLenTA'.");
+                        bIsParseOk = false;
+                    }
+
+                    polentaSettings.DefaultFontData = defaultFontData;
+                }
             }
 
             #endregion POLenTA section
@@ -182,7 +203,11 @@ namespace POLenTA
                 #region Fallback Fonts section
 
                 Section FallbackFontsSection = ini["FallbackFonts"];
-                if (FallbackFontsSection != null)
+                if (FallbackFontsSection == null)
+                {
+                    Logger.Warn("Missing 'FallbackFonts' optional section.");
+                }
+                else
                 {
                     for (int i = 0; i < (FallbackFontsSection.Count()); ++i)
                     {
@@ -206,7 +231,11 @@ namespace POLenTA
                 #region Culture Specific Fonts section
 
                 Section CultureSpecificFontsSection = ini["CultureSpecificFonts"];
-                if (CultureSpecificFontsSection != null)
+                if (CultureSpecificFontsSection == null)
+                {
+                    Logger.Warn("Missing 'CultureSpecificFonts' optional section.");
+                }
+                else
                 {
                     for (int i = 0; i < (CultureSpecificFontsSection.Count() - 1); ++i)
                     {
