@@ -256,12 +256,15 @@ namespace POLenTA
             }
             NLog.LogManager.Shutdown();
 
-            Console.WriteLine("Auto-close in 3");
-            Thread.Sleep(1000);
-            Console.WriteLine("2");
-            Thread.Sleep(1000);
-            Console.WriteLine("1");
-            Thread.Sleep(1000);
+            if (polentaSettings.bDoExitCountdown)
+            {
+                Console.WriteLine("Auto-close in 3");
+                Thread.Sleep(1000);
+                Console.WriteLine("2");
+                Thread.Sleep(1000);
+                Console.WriteLine("1");
+                Thread.Sleep(1000);
+            }
         }
     }
 }

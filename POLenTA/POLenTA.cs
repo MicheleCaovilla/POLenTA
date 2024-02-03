@@ -49,6 +49,7 @@ namespace POLenTA
         public string DefaultCulture { get; set; }
         public string OutputCulture { get; set; }
         public List<string> CompareCulturesList { get; set; }
+        public bool bDoExitCountdown { get; set; }
         public ETextLengthCalculatorType TextLengthCalculatorType { get; set; }
         public PolentaFontData DefaultFontData { get; set; }
         public List<PolentaFontData> FallbackFontDataList { get; set; }
@@ -168,6 +169,13 @@ namespace POLenTA
             }
             else
             {
+                polentaSettings.bDoExitCountdown = true;
+                PropertyValue prop = POLenTASection["DoExitCountdown"];
+                if (!prop.IsEmpty())
+                {
+                    polentaSettings.bDoExitCountdown = (bool)prop;
+                }
+
                 PropertyValue calculatorType = POLenTASection["TextLengthCalculatorType"];
                 try
                 {
