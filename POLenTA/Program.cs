@@ -28,9 +28,14 @@ namespace POLenTA
                 FileName = "${cached:cached=true:Inner=${basedir}/Logs/POLenTA_${date:format=yyyy-MM-dd_HH.mm.ss}}.log",
                 Layout = @"${date} ${level}: ${message}"
             };
+            var logConsole = new NLog.Targets.ConsoleTarget("logConsole")
+            {
+                Layout = @"${time} ${level}: ${message}"
+            };
 
             // Rules for mapping loggers to targets.
             config.AddRule(LogLevel.Info, LogLevel.Fatal, logFile);
+            config.AddRule(LogLevel.Info, LogLevel.Fatal, logConsole);
 
             // Apply config.
             NLog.LogManager.Configuration = config;
