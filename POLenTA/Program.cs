@@ -3,6 +3,7 @@ using NLog;
 using System.Diagnostics;
 using System.Globalization;
 using System.IO;
+using System.Runtime.InteropServices;
 using System.Text;
 
 namespace POLenTA
@@ -11,11 +12,55 @@ namespace POLenTA
     {
         private static readonly NLog.Logger Logger = NLog.LogManager.GetCurrentClassLogger();
 
+        [DllImport("kernel32.dll")]
+        static extern IntPtr GetConsoleWindow();
+
+        [DllImport("user32.dll")]
+        static extern bool ShowWindow(IntPtr hWnd, int nCmdShow);
+
         static void Main(string[] args)
         {
-            Console.WriteLine("POLenTA started. Check the log file for more details.");
-
             Stopwatch stopwatch = Stopwatch.StartNew();
+
+            string argHideWindow = "-hidewindow";
+            string argNoLogFile = "-nologfile";
+
+            bool bWriteLogFile = true;
+
+            for (int i = 0; i < args.Length; ++i)
+            {
+                string arg = args[i].ToLower();
+
+                if (arg == argHideWindow)
+                {
+                    // Hide console window.
+                    IntPtr hWnd = GetConsoleWindow();
+                    if (hWnd != IntPtr.Zero)
+                    {
+                        ShowWindow(hWnd, 0);
+                    }
+
+                    continue;
+                }
+
+                if (arg == argNoLogFile)
+                {
+                    // Don't write the .log file.
+                    bWriteLogFile = false;
+
+                    continue;
+                }
+            }
+
+            if (bWriteLogFile)
+            {
+                Console.WriteLine("POLenTA started. Check the log file for more details." + Environment.NewLine);
+            }
+            else
+            {
+                Console.WriteLine("POLenTA started." + Environment.NewLine);
+            }
+
 
             #region Log setup
 
@@ -34,7 +79,10 @@ namespace POLenTA
             };
 
             // Rules for mapping loggers to targets.
-            config.AddRule(LogLevel.Info, LogLevel.Fatal, logFile);
+            if (bWriteLogFile)
+            {
+                config.AddRule(LogLevel.Info, LogLevel.Fatal, logFile);
+            }
             config.AddRule(LogLevel.Info, LogLevel.Fatal, logConsole);
 
             // Apply config.
@@ -252,12 +300,20 @@ namespace POLenTA
             if (bTaskSuccessful)
             {
                 Logger.Info("Operation successfully completed in {0} seconds.", stopwatch.Elapsed.ToString(@"ss\.fff"));
-                Console.WriteLine("POLenTA successfully completed." + Environment.NewLine);
+                
+                if (!bWriteLogFile)
+                {
+                    Console.WriteLine("POLenTA successfully completed." + Environment.NewLine);
+                }
             }
             else
             {
                 Logger.Info("Operation completed with errors in {0} seconds.", stopwatch.Elapsed.ToString(@"ss\.fff"));
-                Console.WriteLine("POLenTA completed with errors." + Environment.NewLine);
+
+                if (!bWriteLogFile)
+                {
+                    Console.WriteLine("POLenTA completed with errors." + Environment.NewLine);
+                }
             }
             NLog.LogManager.Shutdown();
 
