@@ -165,8 +165,6 @@ namespace POLenTA
                     }
                 }
 
-
-
                 // Create output PO file with longest translations.
 
                 POCatalog outputCatalog = defaultCulturePOCatalog;
@@ -175,7 +173,7 @@ namespace POLenTA
                 POTranslatorComment comment = (POTranslatorComment)outputCatalog.HeaderComments[0];
                 if (comment != null)
                 {
-                    comment.Text = string.Format("{0} {1} translation.", locContext, CultureInfo.GetCultureInfo(polentaSettings.OutputCulture).EnglishName);
+                    comment.Text = string.Format("{0} {1} translation, created with POLenTA.", locContext, CultureInfo.GetCultureInfo(polentaSettings.OutputCulture).EnglishName);
                 }
                 outputCatalog.Language = polentaSettings.OutputCulture;
 
@@ -196,7 +194,7 @@ namespace POLenTA
                 var generator = new POGenerator(new POGeneratorSettings
                 {
                     IgnoreLongLines = true
-                }); ;
+                });
 
                 string outPoFolderPath = string.Format(polentaSettings.LocalizationFolder + "\\{0}\\{1}", locContext, polentaSettings.OutputCulture);
 
