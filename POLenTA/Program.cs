@@ -86,6 +86,7 @@ namespace POLenTA
 
             #endregion Read and check settings from ini file
 
+            bool bTaskSuccessful = true;
 
             #region The real POLenTA task
 
@@ -197,18 +198,39 @@ namespace POLenTA
                     IgnoreLongLines = true
                 }); ;
 
-                string fileName = string.Format("{0}.po", locContext);
+                string outPoFolderPath = string.Format(polentaSettings.LocalizationFolder + "\\{0}\\{1}", locContext, polentaSettings.OutputCulture);
+
+                if (!Directory.Exists(outPoFolderPath))
+                {
+                    // Create the folder if it doesn't exist.
+                    try
+                    {
+                       Directory.CreateDirectory(outPoFolderPath);
+                    }
+                    catch (Exception ex)
+                    {
+                        Logger.Error("Can't create output folder at path context '{0}'. Skipped.", outPoFolderPath);
+                        Logger.Error("Exception: {0}.", ex);
+
+                        bTaskSuccessful = false;
+                        continue;
+                    }
+                }
+
+                string outPoFilePath = string.Format(outPoFolderPath + "\\{0}.po", locContext);
 
                 // Encoding should be UTF-8-BOM
                 StreamWriter writer;
                 try
                 {
-                    writer = new StreamWriter(fileName, false, new UTF8Encoding(true));
+                    writer = new StreamWriter(outPoFilePath, false, new UTF8Encoding(true));
                 }
                 catch (Exception ex)
                 {
                     Logger.Error("Can't write output PO file generated for context '{0}'. Skipped.", locContext);
                     Logger.Error("Exception: {0}." , ex);
+
+                    bTaskSuccessful = false;
                     continue;
                 }
 
@@ -224,10 +246,18 @@ namespace POLenTA
 
             stopwatch.Stop();
 
-            Logger.Info("Operation successfully completed in {0} seconds.", stopwatch.Elapsed.ToString(@"ss\.fff"));
+            if (bTaskSuccessful)
+            {
+                Logger.Info("Operation successfully completed in {0} seconds.", stopwatch.Elapsed.ToString(@"ss\.fff"));
+                Console.WriteLine("POLenTA successfully completed." + Environment.NewLine);
+            }
+            else
+            {
+                Logger.Info("Operation completed with errors in {0} seconds.", stopwatch.Elapsed.ToString(@"ss\.fff"));
+                Console.WriteLine("POLenTA completed with errors." + Environment.NewLine);
+            }
             NLog.LogManager.Shutdown();
 
-            Console.WriteLine("POLenTA successfully completed." + Environment.NewLine);
             Console.WriteLine("Auto-close in 3");
             Thread.Sleep(1000);
             Console.WriteLine("2");
