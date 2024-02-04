@@ -146,6 +146,7 @@ namespace POLenTA
             // For each localization context.
             foreach (var locContext in polentaSettings.LocContextsList)
             {
+                Logger.Info(Environment.NewLine);
                 Logger.Info("Working on context '{0}'.", locContext);
 
                 // Read default culture
@@ -222,7 +223,7 @@ namespace POLenTA
 
                 POCatalog outputCatalog = defaultCulturePOCatalog;
 
-                // Update comments.
+                // Update header comments.
                 POTranslatorComment comment = (POTranslatorComment)outputCatalog.HeaderComments[0];
                 if (comment != null)
                 {
@@ -274,7 +275,7 @@ namespace POLenTA
                     // Create the folder if it doesn't exist.
                     try
                     {
-                       Directory.CreateDirectory(outPoFolderPath);
+                        Directory.CreateDirectory(outPoFolderPath);
                     }
                     catch (Exception ex)
                     {
@@ -297,7 +298,7 @@ namespace POLenTA
                 catch (Exception ex)
                 {
                     Logger.Error("Can't write output PO file generated for context '{0}'. Skipped.", locContext);
-                    Logger.Error("Exception: {0}." , ex);
+                    Logger.Error("Exception: {0}.", ex);
 
                     bTaskSuccessful = false;
                     continue;
@@ -328,13 +329,19 @@ namespace POLenTA
 
             #endregion The real POLenTA task
 
+            Logger.Info(Environment.NewLine);
+
             stopwatch.Stop();
 
             if (bTaskSuccessful)
             {
                 Logger.Info("Operation successfully completed in {0} seconds.", stopwatch.Elapsed.ToString(@"ss\.fff"));
-                
-                if (!bWriteLogFile)
+
+                if (bWriteLogFile)
+                {
+                    Console.WriteLine("");
+                }
+                else
                 {
                     Console.WriteLine("POLenTA successfully completed." + Environment.NewLine);
                 }
@@ -343,11 +350,16 @@ namespace POLenTA
             {
                 Logger.Info("Operation completed with errors in {0} seconds.", stopwatch.Elapsed.ToString(@"ss\.fff"));
 
-                if (!bWriteLogFile)
+                if (bWriteLogFile)
+                {
+                    Console.WriteLine("");
+                }
+                else
                 {
                     Console.WriteLine("POLenTA completed with errors." + Environment.NewLine);
                 }
             }
+
             NLog.LogManager.Shutdown();
 
             if (polentaSettings.bDoExitCountdown)

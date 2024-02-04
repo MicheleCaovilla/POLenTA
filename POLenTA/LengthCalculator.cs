@@ -170,7 +170,7 @@ namespace POLenTA
 
                         if (!bFound)
                         {
-                            Logger.Error("Can't find the character '{0}' in any font, check at index {1}.", c, i+1);
+                            Logger.Error("Can't find the character '{0}' in any font, check at index {1}.", c, i + 1);
                         }
 
                         bAllCharsFound &= bFound;
