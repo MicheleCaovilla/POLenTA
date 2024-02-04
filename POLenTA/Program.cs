@@ -230,18 +230,36 @@ namespace POLenTA
                 }
                 outputCatalog.Language = polentaSettings.OutputCulture;
 
+                int Stats_EntriesNum = outputCatalog.Values.Count();
+                var Stats_CultureToCounterMap = new Dictionary<string, int>
+                {
+                    { polentaSettings.DefaultCulture, 0 }
+                };
+
                 // Update entries (if needed).
                 foreach (POSingularEntry poEntry in outputCatalog.Values)
                 {
                     string contextId = poEntry.Key.ContextId;
+                    string cultureCode = polentaCatalog[contextId].CultureId;
 
-                    if (polentaCatalog.ContainsKey(contextId) && polentaCatalog[contextId].CultureId != polentaSettings.DefaultCulture)
+                    if (polentaCatalog.ContainsKey(contextId) && (cultureCode != polentaSettings.DefaultCulture))
                     {
                         poEntry.Translation = polentaCatalog[poEntry.Key.ContextId].LongestText;
 
-                        // TODO implement stats
+                        if (Stats_CultureToCounterMap.ContainsKey(cultureCode))
+                        {
+                            Stats_CultureToCounterMap[cultureCode]++;
+                        }
+                        else
+                        {
+                            Stats_CultureToCounterMap.Add(cultureCode, 1);
+                        }
                     }
-                    // else keep the default culture's translation.
+                    else
+                    {
+                        // Keep the default culture's translation.
+                        Stats_CultureToCounterMap[polentaSettings.DefaultCulture]++;
+                    }
                 }
 
                 var generator = new POGenerator(new POGeneratorSettings
@@ -291,6 +309,21 @@ namespace POLenTA
                 writer.Close();
 
                 Logger.Info("Output PO file generated for context '{0}'." + Environment.NewLine, locContext);
+
+                // Statistics.
+                Logger.Info("Total number of entries for context '{0}': {1}.", locContext, Stats_EntriesNum);
+
+                if (Stats_CultureToCounterMap[polentaSettings.DefaultCulture] == 0)
+                {
+                    Stats_CultureToCounterMap.Remove(polentaSettings.DefaultCulture);
+                }
+
+                var Stats_OrderedCultureToCounterMap = Stats_CultureToCounterMap.OrderByDescending(cultureCounter => cultureCounter.Value);
+                foreach (var cultureCounter in Stats_OrderedCultureToCounterMap)
+                {
+                    float percentage = 100.0f * cultureCounter.Value / Stats_EntriesNum;
+                    Logger.Info("{0}: {1} ({2:0.##}%)", CultureInfo.GetCultureInfo(cultureCounter.Key).EnglishName, cultureCounter.Value, percentage);
+                }
             }
 
             #endregion The real POLenTA task
