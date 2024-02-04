@@ -8,6 +8,8 @@
     <StartupObject>POLenTA.Program</StartupObject>
     <UseWPF>True</UseWPF>
     <ApplicationIcon>Icon.ico</ApplicationIcon>
+    <Title>POLenTA (PO Lengthier Text Author)</Title>
+    <Authors>Michele Caovilla</Authors>
   </PropertyGroup>
 
   <ItemGroup>
