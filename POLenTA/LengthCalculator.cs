@@ -158,6 +158,18 @@ namespace POLenTA
                     {
                         bool bFound = false;
 
+                        // Search in default font (if not done before).
+                        if (CurrentCulture != DefaultCulture)
+                        {
+                            fontData = CultureToFontDataMap[CurrentCulture];
+                            if (GetGlyphLength(ref fontData, c, out glyphLength))
+                            {
+                                length += glyphLength;
+                                bFound = true;
+                            }
+                        }
+
+                        // Search in fallback fonts.
                         for (int j = 0; !bFound && j < FallbackFontDataList.Count; ++j)
                         {
                             FontData fallbackFontData = FallbackFontDataList[j];
