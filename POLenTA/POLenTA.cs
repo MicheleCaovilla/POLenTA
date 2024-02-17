@@ -45,7 +45,7 @@ namespace POLenTA
     public struct PolentaSettings
     {
         public string LocalizationFolder { get; set; }
-        public List<string> LocContextsList { get; set; }
+        public List<string> LocTargetsList { get; set; }
         public string DefaultCulture { get; set; }
         public string OutputCulture { get; set; }
         public List<string> CompareCulturesList { get; set; }
@@ -88,17 +88,17 @@ namespace POLenTA
                     bIsParseOk = false;
                 }
 
-                string LocContextsListStr = ProjectSection["LocalizationContexts"].ToString();
-                if (string.IsNullOrEmpty(LocContextsListStr))
+                string LocTargetsListStr = ProjectSection["LocalizationTargets"].ToString();
+                if (string.IsNullOrEmpty(LocTargetsListStr))
                 {
-                    Logger.Error("Invalid 'LocalizationContexts' in section 'Project'.");
+                    Logger.Error("Invalid 'LocalizationTargets' in section 'Project'.");
                     bIsParseOk = false;
                 }
 
-                polentaSettings.LocContextsList = POLenTA.ExtractStringListFromIniString(LocContextsListStr, ',');
-                if (polentaSettings.LocContextsList.Count == 0)
+                polentaSettings.LocTargetsList = POLenTA.ExtractStringListFromIniString(LocTargetsListStr, ',');
+                if (polentaSettings.LocTargetsList.Count == 0)
                 {
-                    Logger.Error("No localization context declared. Please check 'LocalizationContexts' in section 'Project'.");
+                    Logger.Error("No localization target declared. Please check 'LocalizationTargets' in section 'Project'.");
                     bIsParseOk = false;
                 }
             }
@@ -310,9 +310,9 @@ namespace POLenTA
             return false;
         }
 
-        static public bool TryGetPOCatalog(ref POParser parser, string baseFolderPath, string locContext, string culture, out POCatalog poCatalog)
+        static public bool TryGetPOCatalog(ref POParser parser, string baseFolderPath, string locTarget, string culture, out POCatalog poCatalog)
         {
-            string poFilePath = string.Format(baseFolderPath + "\\{0}\\{1}\\{0}.po", locContext, culture);
+            string poFilePath = string.Format(baseFolderPath + "\\{0}\\{1}\\{0}.po", locTarget, culture);
 
             TextReader reader;
             try

@@ -143,11 +143,11 @@ namespace POLenTA
 
             #region The real POLenTA task
 
-            // For each localization context.
-            foreach (var locContext in polentaSettings.LocContextsList)
+            // For each localization target.
+            foreach (var locTarget in polentaSettings.LocTargetsList)
             {
                 Logger.Info(Environment.NewLine);
-                Logger.Info("Working on context '{0}'.", locContext);
+                Logger.Info("Working on target '{0}'.", locTarget);
 
                 // Read default culture
 
@@ -156,9 +156,9 @@ namespace POLenTA
                 POParser parser = new POParser(new POParserSettings { });
 
                 POCatalog defaultCulturePOCatalog = new POCatalog();
-                if (!POLenTA.TryGetPOCatalog(ref parser, polentaSettings.LocalizationFolder, locContext, polentaSettings.DefaultCulture, out defaultCulturePOCatalog))
+                if (!POLenTA.TryGetPOCatalog(ref parser, polentaSettings.LocalizationFolder, locTarget, polentaSettings.DefaultCulture, out defaultCulturePOCatalog))
                 {
-                    Logger.Error("Invalid default PO Catalog for default culture '{0}' in context {1}. Operation aborted.", polentaSettings.DefaultCulture, locContext);
+                    Logger.Error("Invalid default PO Catalog for default culture '{0}' in target {1}. Operation aborted.", polentaSettings.DefaultCulture, locTarget);
                     return;
                 }
 
@@ -176,9 +176,9 @@ namespace POLenTA
 
                 foreach (var culture in polentaSettings.CompareCulturesList)
                 {
-                    if (!POLenTA.TryGetPOCatalog(ref parser, polentaSettings.LocalizationFolder, locContext, culture, out poCatalog))
+                    if (!POLenTA.TryGetPOCatalog(ref parser, polentaSettings.LocalizationFolder, locTarget, culture, out poCatalog))
                     {
-                        Logger.Error("Invalid PO Catalog for culture {0} in context {1}, skip to next culture.", culture, locContext);
+                        Logger.Error("Invalid PO Catalog for culture {0} in target {1}, skip to next culture.", culture, locTarget);
                         continue;
                     }
                     else
@@ -212,8 +212,8 @@ namespace POLenTA
                             }
                             else
                             {
-                                Logger.Error("'{0}' is missing in the {1} catalog of '{2}' localization context. Skipped.",
-                                    key.ContextId, CultureInfo.GetCultureInfo(culture).EnglishName, key.ContextId);
+                                Logger.Error("'{0}' is missing in the {1} catalog of '{2}' target. Skipped.",
+                                    key.ContextId, CultureInfo.GetCultureInfo(culture).EnglishName, locTarget);
                             }
                         }
                     }
@@ -227,7 +227,7 @@ namespace POLenTA
                 POTranslatorComment comment = (POTranslatorComment)outputCatalog.HeaderComments[0];
                 if (comment != null)
                 {
-                    comment.Text = string.Format("{0} {1} translation, created with POLenTA.", locContext, CultureInfo.GetCultureInfo(polentaSettings.OutputCulture).EnglishName);
+                    comment.Text = string.Format("{0} {1} translation, created with POLenTA.", locTarget, CultureInfo.GetCultureInfo(polentaSettings.OutputCulture).EnglishName);
                 }
                 outputCatalog.Language = polentaSettings.OutputCulture;
 
@@ -268,7 +268,7 @@ namespace POLenTA
                     IgnoreLongLines = true
                 });
 
-                string outPoFolderPath = string.Format(polentaSettings.LocalizationFolder + "\\{0}\\{1}", locContext, polentaSettings.OutputCulture);
+                string outPoFolderPath = string.Format(polentaSettings.LocalizationFolder + "\\{0}\\{1}", locTarget, polentaSettings.OutputCulture);
 
                 if (!Directory.Exists(outPoFolderPath))
                 {
@@ -287,7 +287,7 @@ namespace POLenTA
                     }
                 }
 
-                string outPoFilePath = string.Format(outPoFolderPath + "\\{0}.po", locContext);
+                string outPoFilePath = string.Format(outPoFolderPath + "\\{0}.po", locTarget);
 
                 // Encoding should be UTF-8-BOM
                 StreamWriter writer;
@@ -297,7 +297,7 @@ namespace POLenTA
                 }
                 catch (Exception ex)
                 {
-                    Logger.Error("Can't write output PO file generated for context '{0}'. Skipped.", locContext);
+                    Logger.Error("Can't write output PO file generated for target '{0}'. Skipped.", locTarget);
                     Logger.Error("Exception: {0}.", ex);
 
                     bTaskSuccessful = false;
@@ -309,10 +309,10 @@ namespace POLenTA
                 writer.Flush();
                 writer.Close();
 
-                Logger.Info("Output PO file generated for context '{0}'." + Environment.NewLine, locContext);
+                Logger.Info("Output PO file generated for target '{0}'." + Environment.NewLine, locTarget);
 
                 // Statistics.
-                Logger.Info("Total number of entries for context '{0}': {1}.", locContext, Stats_EntriesNum);
+                Logger.Info("Total number of entries for target '{0}': {1}.", locTarget, Stats_EntriesNum);
 
                 if (Stats_CultureToCounterMap[polentaSettings.DefaultCulture] == 0)
                 {
