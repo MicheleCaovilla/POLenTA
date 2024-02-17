@@ -220,19 +220,27 @@ namespace POLenTA
                 }
                 else
                 {
-                    for (int i = 0; i < (FallbackFontsSection.Count()); ++i)
+                    int fallbackFontsNum = FallbackFontsSection.Count();
+                    if (fallbackFontsNum == 0)
                     {
-                        string fontDataString = FallbackFontsSection[i].Value;
-
-                        PolentaFontData polentaFontData;
-                        if (!TryGetPolentaFontDataFromString(fontDataString, out polentaFontData))
+                        Logger.Warn("No font specified in 'FallbackFonts' optional section.");
+                    }
+                    else
+                    {
+                        for (int i = 0; i < fallbackFontsNum; ++i)
                         {
-                            Logger.Error("Invalid fallback font number {0}' in section 'FallbackFonts'.", i + 1);
-                            bIsParseOk = false;
-                            continue;
-                        }
+                            string fontDataString = FallbackFontsSection[i].Value;
 
-                        polentaSettings.FallbackFontDataList.Add(polentaFontData);
+                            PolentaFontData polentaFontData;
+                            if (!TryGetPolentaFontDataFromString(fontDataString, out polentaFontData))
+                            {
+                                Logger.Error("Invalid fallback font number {0}' in section 'FallbackFonts'.", i + 1);
+                                bIsParseOk = false;
+                                continue;
+                            }
+
+                            polentaSettings.FallbackFontDataList.Add(polentaFontData);
+                        }
                     }
                 }
 
@@ -248,20 +256,28 @@ namespace POLenTA
                 }
                 else
                 {
-                    for (int i = 0; i < (CultureSpecificFontsSection.Count() - 1); ++i)
+                    int cultureSpecificFontsNum = CultureSpecificFontsSection.Count();
+                    if (cultureSpecificFontsNum == 0)
                     {
-                        string cultureCode = CultureSpecificFontsSection[i].Name;
-                        string fontDataString = CultureSpecificFontsSection[i].Value;
-
-                        PolentaFontData polentaFontData;
-                        if (!TryGetPolentaFontDataFromString(fontDataString, out polentaFontData))
+                        Logger.Warn("No font specified in 'CultureSpecificFonts' optional section.");
+                    }
+                    else
+                    {
+                        for (int i = 0; i < cultureSpecificFontsNum; ++i)
                         {
-                            Logger.Error("Can't parse specific font path for culture '{0}' in section 'CultureSpecificFonts'. Skipped.", cultureCode);
-                            bIsParseOk = false;
-                            continue;
-                        }
+                            string cultureCode = CultureSpecificFontsSection[i].Name;
+                            string fontDataString = CultureSpecificFontsSection[i].Value;
 
-                        polentaSettings.CultureToFontDataMap.Add(cultureCode, polentaFontData);
+                            PolentaFontData polentaFontData;
+                            if (!TryGetPolentaFontDataFromString(fontDataString, out polentaFontData))
+                            {
+                                Logger.Error("Can't parse specific font path for culture '{0}' in section 'CultureSpecificFonts'. Skipped.", cultureCode);
+                                bIsParseOk = false;
+                                continue;
+                            }
+
+                            polentaSettings.CultureToFontDataMap.Add(cultureCode, polentaFontData);
+                        }
                     }
                 }
 
