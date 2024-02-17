@@ -279,7 +279,7 @@ namespace POLenTA
                     }
                     catch (Exception ex)
                     {
-                        Logger.Error("Can't create output folder at path context '{0}'. Skipped.", outPoFolderPath);
+                        Logger.Error("Can't create output folder at path '{0}'. Skipped.", outPoFolderPath);
                         Logger.Error("Exception: {0}.", ex);
 
                         bTaskSuccessful = false;
