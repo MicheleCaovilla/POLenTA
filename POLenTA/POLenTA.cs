@@ -74,7 +74,8 @@ namespace POLenTA
 
             #region Project section
 
-            if (!ini.TryGetValue("Project", out Section ProjectSection))
+            Section ProjectSection = ini["Project"];
+            if (ProjectSection == null)
             {
                 Logger.Error("Missing 'Project' section.");
                 bIsParseOk = false;
@@ -107,7 +108,8 @@ namespace POLenTA
 
             #region Cultures section
 
-            if (!ini.TryGetValue("Cultures", out Section CulturesSection))
+            Section CulturesSection = ini["Cultures"];
+            if (CulturesSection == null)
             {
                 Logger.Error("Missing 'Cultures' section.");
                 bIsParseOk = false;
@@ -162,7 +164,8 @@ namespace POLenTA
 
             bool bIsFontBased = false;
 
-            if (!ini.TryGetValue("POLenTA", out Section POLenTASection))
+            Section POLenTASection = ini["POLenTA"];
+            if (POLenTASection == null)
             {
                 Logger.Error("Missing 'POLenTA' section.");
                 bIsParseOk = false;
