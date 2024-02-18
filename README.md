@@ -13,15 +13,15 @@ If used in `FontBased` mode, POLenTA will also find characters that aren't suppo
 POLenTA takes its name from a food of Northern Italy, its developer's homeland. [https://en.wikipedia.org/wiki/Polenta](https://en.wikipedia.org/wiki/Polenta)
 
 # Table of Contents
-*  [How to](#How-to)
-*  [Setting.ini configuration](#Setting.ini-configuration)
-    *  [Project section](#Project-section)
-    *  [Cultures section](#Cultures-section)
-    *  [POLenTA section](#POLenTA-section)
-    *  [Fallback fonts section](#Fallback-fonts-section)
-    *  [Culture specific fonts section](#Culture-specific-fonts-section)
-*  [Console arguments](#Console-arguments)
-*  [Credits and licenses](#Credits-and-licenses)
+*  [How to](#markdown-header-How-to)
+*  [Setting.ini configuration](#markdown-header-Setting.ini-configuration)
+    *  [Project section](#markdown-header-Project-section)
+    *  [Cultures section](#markdown-header-Cultures-section)
+    *  [POLenTA section](#markdown-header-POLenTA-section)
+    *  [Fallback fonts section](#markdown-header-Fallback-fonts-section)
+    *  [Culture specific fonts section](#markdown-header-Culture-specific-fonts-section)
+*  [Console arguments](#markdown-header-Console-arguments)
+*  [Credits and licenses](#markdown-header-Credits-and-licenses)
 
 ---
 ## How to ##
@@ -35,24 +35,38 @@ POLenTA is a C# console application for Windows that requires .NET 6.0 or higher
 
 C# is not the developer's primary language, so code style and architectural choices may be less than ideal.
 
+To use POLenTA:
+
+1. Get and unzip the latest version of the tool from the [Releases](https://bitbucket.org/MicheleCaovilla/polenta/src/master/Releases/) folder.
+2. Configure the `Settings.ini` (instructions below)
+3. Run `POLenTA.exe`
+4. (Optional) Check the log file in the `Logs` folder
+5. Import the generated `.po` file(s) into your project
+
+TODO how to import in Unreal Engine
+
 POLenTA lifecycle is made up of these step:
 
-1. Read settings from ini file
-2
+1. Read the settings from the `ini` file
+2. Eventually load the requested fonts.
+3. For each target
+    1. Parse the `.po` files of the specified cultures
+    2. Get the longest translation of each text
+    3. Generate the `.po` file with those long translations
 
-A log file will be created for each run. Contains info about the scanned files, problems or errors that may occur and some statistics.
-Most, but not all, of the information will also appear in the application window.
+A log file will be created for each run. Contains info about the scanned files, problems or errors that may occur and some statistics.  
+Most of the information will also appear in the application window.
 
-To avoid showing the application window or creating the log file, see the Console Arguments section.
+To avoid showing the application window or creating the log file, see the [Console arguments](#markdown-header-Console-arguments) section.
 
 ---
 ## Setting.ini configuration ##
 
-POLenTA uses Settings.ini to know what to do.
+POLenTA uses `Settings.ini` to know what to do.
 
 ### Project section ###
 
-In Unreal Engine, the localization folder path is usually 
+In Unreal Engine, the localization folder path is usually  
 ``
 LocalizationFolder = C:\{My game folder path}\Content\Localization
 ``
@@ -73,10 +87,18 @@ You must specify the default and output culture and at least one language to com
 
 [Here](https://gist.github.com/hikalkan/afe23b47c30fea418f607561d277c510) you can find the list of all culture codes.
 
-Add a comma (and optionally also a space character) between each item of `CompareCultures`.  
-``
+The `OutputCulture` is the culture code of the fake language that POLenTA will create.  
+I recommend to use Afar, an African culture uncommonly used in games which code is `aa`.  
+In this way, the generated output folder will be the first in alphabetical order.
+
+Add a comma (and optionally also a space character) between each item of `CompareCultures`.
+```
+DefaultCulture = en
+
+OutputCulture = aa
+
 CompareCultures = cs,de,es-ES,fr,it,ja,ko,pt-BR,ru,zh-Hans,zh-Hant
-``
+```
 
 POLenTA will use the culture codes to generate working folder paths in this way:  
 ``
@@ -84,7 +106,6 @@ POLenTA will use the culture codes to generate working folder paths in this way:
 ``
 
 This is the expected folder tree for the localization in Unreal Engine.  
-<br />
 ```
 ├── Localization
 │   ├── TargetA
@@ -122,10 +143,20 @@ TextLengthCalculatorType = NumChars
 <br /> 
 `DefaultFont` is an optional property used only for font based length calculator.
 
-It allows you to specify the default font used in the project. The value of the property is the font file path.  
-Like in Unreal Engine, it makes no sense to specify a scaling factor for the default font, it will simply be 1.0.  
+It allows you to specify the default font used in the project. The `value` of the property is the font file path.  
+Like in Unreal Engine, it makes no sense to specify a scaling factor for the default font, it will always be `1.0`.  
 ``
 DefaultFont = C:\Windows\Fonts\Arial\arial.ttf
+``
+
+<br /> 
+`DoExitCountdown` is an optional property. 
+
+By default, POLenTA does a 3 seconds countdown at the end of the task, before closing itself.
+
+You can avoid it using
+``
+DoExitCountdown = false
 ``
 
 
@@ -133,10 +164,10 @@ DefaultFont = C:\Windows\Fonts\Arial\arial.ttf
 
 It allows you to specify the fallback fonts to look for if a character glyph cannot be found in default and culture specific fonts.  
 
-The ```name``` of the property is **NOT** important.  
-The ```value``` is the font file path, optionally followed by its scaling factor (default is 1.0).
+The `name` of the property is **not** important.  
+The `value` is the font file path, optionally followed by its scaling factor (default is `1.0`).
 
-E.g. for CJK characters fallback with scaling factor of 1.5 is  
+E.g. for CJK characters fallback with scaling factor of `1.5` is  
 ``
 FF_CJK = C:\{My folder path}\Fonts\Noto\SimplifiedChinese\NotoSansSC-Medium.otf, 1.5
 ``
@@ -149,10 +180,10 @@ Don't forget the comma between the file path and the scaling factor!
 It allows you to specify the font used for a culture and (optionally) its scaling factor.  
 You can't specify a specific font only for a characters subset, like in Unreal Engine.
 
-The ```name``` of the property is the culture code.  
-The ```value``` is the font file path, optionally followed by its scaling factor (default is 1.0).  
+The `name` of the property is the culture code.  
+The `value` is the font file path, optionally followed by its scaling factor (default is `1.0`).  
 
-E.g. for Japanese with scaling factor of 1.5 is  
+E.g. for Japanese with scaling factor of `1.5` is  
 ``
 ja = C:\{My folder path}\Fonts\Noto\Japanese\NotoSansJP-Medium.otf, 1.5
 ``
@@ -177,6 +208,9 @@ Applying both `-NoLogFile` and `-HideWindow` won't give any information of the e
 ## Credits and licenses ##
 
 POLenTA is licensed under the MIT NON-AI License (see [LICENSE](https://bitbucket.org/MicheleCaovilla/polenta/src/master/LICENSE.txt)).
+
+> If you use POLenTA during the development of your software, I would be very pleased if you would add me in the credits with this line (or something similar)  
+> `This software uses POLenTA by Michele Caovilla`
 
 POLenTA uses the following libraries:
 
