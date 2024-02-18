@@ -1,5 +1,5 @@
 # PO Lengthier Text Author #
-
+<br />
 PO Lengthier Text Author (POLenTA) is a tool for creating a new `.po` file for a fake language that includes the longest translation of each text from a set of `.po` files.
 
 The aim is to help the UI/UX and QA departments of companies who use `.po` files in their localization pipeline, especially videogame developers using Unreal Engine. 
@@ -12,16 +12,16 @@ If used in `FontBased` mode, POLenTA will also find characters that aren't suppo
 
 POLenTA takes its name from a food of Northern Italy, its developer's homeland. [https://en.wikipedia.org/wiki/Polenta](https://en.wikipedia.org/wiki/Polenta)
 
-# Table of Contents
-*  [How to](#markdown-header-How-to)
+## Table of Contents ##
+*  [How to](#markdown-header-how-to)
 *  [Setting.ini configuration](#markdown-header-Setting.ini-configuration)
-    *  [Project section](#markdown-header-Project-section)
-    *  [Cultures section](#markdown-header-Cultures-section)
-    *  [POLenTA section](#markdown-header-POLenTA-section)
-    *  [Fallback fonts section](#markdown-header-Fallback-fonts-section)
-    *  [Culture specific fonts section](#markdown-header-Culture-specific-fonts-section)
-*  [Console arguments](#markdown-header-Console-arguments)
-*  [Credits and licenses](#markdown-header-Credits-and-licenses)
+    *  [Project section](#markdown-header-project-section)
+    *  [Cultures section](#markdown-header-cultures-section)
+    *  [POLenTA section](#markdown-header-polenta-section)
+    *  [Fallback fonts section](#markdown-header-fallback-fonts-section)
+    *  [Culture specific fonts section](#markdown-header-culture-specific-fonts-section)
+*  [Console arguments](#markdown-header-console-arguments)
+*  [Credits and licenses](#markdown-header-credits-and-licenses)
 
 ---
 ## How to ##
@@ -74,6 +74,7 @@ LocalizationFolder = C:\{My game folder path}\Content\Localization
 <br />
 In Unreal Engine, you can find the game localization targets in the Localization Dashboard.
 
+TODO add screenshot
 ![Targets](TODO add screenshot)
 
 Add a comma (and optionally also a space character) between each item of `LocalizationTargets`.  
@@ -88,7 +89,7 @@ You must specify the default and output culture and at least one language to com
 [Here](https://gist.github.com/hikalkan/afe23b47c30fea418f607561d277c510) you can find the list of all culture codes.
 
 The `OutputCulture` is the culture code of the fake language that POLenTA will create.  
-I recommend to use Afar, an African culture uncommonly used in games which code is `aa`.  
+I recommend to use `Afar`, an African culture uncommonly used in games which code is `aa`.  
 In this way, the generated output folder will be the first in alphabetical order.
 
 Add a comma (and optionally also a space character) between each item of `CompareCultures`.
@@ -124,7 +125,7 @@ This is the expected folder tree for the localization in Unreal Engine.
 │   │   │   ├── TargetB.po
 ```
 
-The output folder will be automatically created if missing.
+The output folder will be automatically created, if missing.
 
 
 
@@ -133,7 +134,12 @@ The output folder will be automatically created if missing.
 POLenTA provides two ways to calculate to the length of a translation:
 
 * `NumChars` simply counts the number of the characters in the string
-* `FontBased` sums the rendered glyph size of each character, so you need to provide at least one font file.
+* `FontBased` sums the rendered glyph size of each character, so you need to provide at least one font file. It requires more memory and longer execution time
+
+Testing a real case with 2 targets and a total of ~6000 entries, it takes:
+
+* Less than 1 second using `NumChars`
+* Less than 3 seconds using `FontBased`
 
 Set the chosen mode into the `TextLengthCalculatorType` property.  
 ``
@@ -154,7 +160,7 @@ DefaultFont = C:\Windows\Fonts\Arial\arial.ttf
 
 By default, POLenTA does a 3 seconds countdown at the end of the task, before closing itself.
 
-You can avoid it using
+You can avoid it using  
 ``
 DoExitCountdown = false
 ``
@@ -209,8 +215,8 @@ Applying both `-NoLogFile` and `-HideWindow` won't give any information of the e
 
 POLenTA is licensed under the MIT NON-AI License (see [LICENSE](https://bitbucket.org/MicheleCaovilla/polenta/src/master/LICENSE.txt)).
 
-> If you use POLenTA during the development of your software, I would be very pleased if you would add me in the credits with this line (or something similar)  
-> `This software uses POLenTA by Michele Caovilla`
+If you use POLenTA during the development of your software, I would be very pleased if you would add me in the credits with this line (or something similar)  
+`This software uses POLenTA by Michele Caovilla`
 
 POLenTA uses the following libraries:
 
