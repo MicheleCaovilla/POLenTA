@@ -106,7 +106,7 @@ POLenTA will use the culture codes to generate working folder paths in this way:
 {LocalizationFolder}\{LocalizationTarget}\{CultureCode}\
 ``
 
-This is the expected folder tree for the localization in Unreal Engine.  
+This is the expected folder tree for the localization in Unreal Engine  
 ```
 ├── Localization
 │   ├── TargetA
@@ -206,6 +206,19 @@ POLenTA supports some console arguments to better fit your pipeline:
 * `-HideWindow` will hide the console window.
 
 The case of the characters of the console argument is **not** important.
+
+To apply the one or more console arguments:
+
+* If you like the command prompt, just invoke `POLenTA.exe` followed by the args
+* Or create a custom shortcut
+    *  Right click on `POLenTA.exe` and select `Create shortcut`
+    *  Right click on the just created shortcut, select `Properties`, then select the `Shortcut` tab
+    *  Add the args after `POLenTA.exe` in `Target`.  
+
+In both cases, you will obtain  
+``
+{POLenTA folder path}\POLenTA.exe -NoLogFile -HideWindow
+``
 
 Applying both `-NoLogFile` and `-HideWindow` won't give any information of the execution but will simply generate the output culture files.
 
