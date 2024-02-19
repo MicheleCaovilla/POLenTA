@@ -78,16 +78,20 @@ QA: launch the game, select the output culture language from the settings, play 
 
 UI: Open a widget blueprint, use the button next to the world globe icon to select the localization preview language
 
-English:  
+English:
+
 ![English](https://bitbucket.org/MicheleCaovilla/polenta/raw/2e81695d82a8a71c8bc2c45666a5e3c4d3773821/Screenshots/WidgetTesting/English.png)
 
-Italian:  
+Italian:
+
 ![Italian](https://bitbucket.org/MicheleCaovilla/polenta/raw/2e81695d82a8a71c8bc2c45666a5e3c4d3773821/Screenshots/WidgetTesting/Italian.png)
 
-Japanese:  
+Japanese:
+
 ![Japanese](https://bitbucket.org/MicheleCaovilla/polenta/raw/2e81695d82a8a71c8bc2c45666a5e3c4d3773821/Screenshots/WidgetTesting/Japanese.png)
 
-Output culture:  
+Output culture:
+
 ![Output culture](https://bitbucket.org/MicheleCaovilla/polenta/raw/2e81695d82a8a71c8bc2c45666a5e3c4d3773821/Screenshots/WidgetTesting/Afar.png)
 
 
@@ -122,8 +126,7 @@ LocalizationFolder = C:\{My game folder path}\Content\Localization
 <br />
 In Unreal Engine, you can find the game localization targets in the Localization Dashboard.
 
-TODO add screenshot
-![Targets](TODO add screenshot)
+![Targets](https://bitbucket.org/MicheleCaovilla/polenta/raw/68db398b1e6659534f33d08b8761213bc9b29d92/Screenshots/UE_Targets.png)
 
 Add a comma (and optionally also a space character) between each item of `LocalizationTargets`.  
 ``
