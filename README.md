@@ -156,21 +156,21 @@ POLenTA will use the culture codes to generate working folder paths in this way:
 
 This is the expected folder tree for the localization in Unreal Engine  
 ```
-â”œâ”€â”€ Localization
-â”‚   â”œâ”€â”€ TargetA
-â”‚   â”‚   â”œâ”€â”€ en
-â”‚   â”‚   â”‚   â”œâ”€â”€ TargetA.po
-â”‚   â”‚   â”œâ”€â”€ it
-â”‚   â”‚   â”‚   â”‚â”€â”€ TargetA.po  
-â”‚   â”‚   â”œâ”€â”€ ja
-â”‚   â”‚   â”‚   â”œâ”€â”€ TargetA.po
-â”‚   â”œâ”€â”€ TargetB
-â”‚   â”‚   â”œâ”€â”€ en
-â”‚   â”‚   â”‚   â”œâ”€â”€ TargetB.po
-â”‚   â”‚   â”œâ”€â”€ it
-â”‚   â”‚   â”‚   â”œâ”€â”€ TargetB.po
-â”‚   â”‚   â”œâ”€â”€ ja
-â”‚   â”‚   â”‚   â”œâ”€â”€ TargetB.po
+├── Localization
+│   ├── TargetA
+│   │   ├── en
+│   │   │   ├── TargetA.po
+│   │   ├── it
+│   │   │   │── TargetA.po  
+│   │   ├── ja
+│   │   │   ├── TargetA.po
+│   ├── TargetB
+│   │   ├── en
+│   │   │   ├── TargetB.po
+│   │   ├── it
+│   │   │   ├── TargetB.po
+│   │   ├── ja
+│   │   │   ├── TargetB.po
 ```
 
 The output folder will be automatically created, if missing.
