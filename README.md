@@ -14,6 +14,9 @@ POLenTA takes its name from a food of Northern Italy, its developer's homeland. 
 
 ## Table of Contents ##
 *  [How to](#markdown-header-how-to)
+    *  [Configure the Localization Dashboard in Unreal Engine](#markdown-header-configure-the-localization-dashboard-in-unreal-engine)
+    *  [Import the generated translation in Unreal Engine](#markdown-header-import-the-generated-translation-in-unreal-engine)
+    *  [Testing](#markdown-header-testing)
 *  [Setting.ini configuration](#markdown-header-Setting.ini-configuration)
     *  [Project section](#markdown-header-project-section)
     *  [Cultures section](#markdown-header-cultures-section)
@@ -35,17 +38,55 @@ POLenTA is a C# console application for Windows that requires .NET 6.0 or higher
 
 C# is not the developer's primary language, so code style and architectural choices may be less than ideal.
 
-To use POLenTA:
+How to use POLenTA:
 
-1. Get and unzip the latest version of the tool from the [Releases](https://bitbucket.org/MicheleCaovilla/polenta/src/master/Releases/) folder.
-2. Configure the `Settings.ini` (instructions below)
-3. Run `POLenTA.exe`
-4. (Optional) Check the log file in the `Logs` folder
-5. Import the generated `.po` file(s) into your project
+1. (Only once) Get and unzip the latest version of the tool from the [Releases](https://bitbucket.org/MicheleCaovilla/polenta/src/master/Releases/) folder.
+2. (Only once) Configure the `Localization Dashboard` (instructions below)
+3. Configure the `Settings.ini` (instructions below)
+4. Run `POLenTA.exe`
+5. (Optional) Check the log file in the `Logs` folder
+6. Import the generated `.po` file(s) into your project
+7. Test the generated localization
 
-TODO how to import in Unreal Engine
+### Configure the Localization Dashboard in Unreal Engine ###
 
-POLenTA lifecycle is made up of these step:
+1. Open the `Localization Dashboard` (under `Window` in UE4, under `Tools` in UE5)
+2. Select the target(s), scroll all the way down
+3. Press `Add new culture` and select your output culture
+4. Restart the editor
+
+![Add new culture](https://bitbucket.org/MicheleCaovilla/polenta/raw/4d389d607d494b945adf9f995ecdf7fab1011394/Screenshots/UE_AddNewCulture.png)
+
+
+### Import the generated translation in Unreal Engine ###
+
+In the `Localization Dashboard`, press `Import Text`, select the localization folder, wait for the end of the process. It will take some time, the `.archive` file will be created. 
+
+![Import Text](https://bitbucket.org/MicheleCaovilla/polenta/raw/4d389d607d494b945adf9f995ecdf7fab1011394/Screenshots/UE_ImportText.png)
+
+Now the output culture's word count should be at 100%.
+
+Press `Compile Text`, so the `.locres` file will be created. The new culture is ready to be used.
+
+![Compile Text](https://bitbucket.org/MicheleCaovilla/polenta/raw/4d389d607d494b945adf9f995ecdf7fab1011394/Screenshots/UE_CompileText.png)
+
+
+### Testing ###
+
+QA: launch the game, select the output culture language from the settings, play the game.
+
+UI: Open a widget blueprint,
+
+![English](TODO add screenshot)
+
+![Italian](TODO add screenshot)
+
+![Japanese](TODO add screenshot)
+
+![Output culture](TODO add screenshot)
+
+
+POLenTA's lifecycle is made up of these step:
 
 1. Read the settings from the `ini` file
 2. Eventually load the requested fonts.
@@ -202,8 +243,8 @@ Don't forget the comma between the file path and the scaling factor!
 
 POLenTA supports some console arguments to better fit your pipeline:
 
-* `-NoLogFile` will skip the creation of the log file (you can still read part of the log output in the console window);
-* `-HideWindow` will hide the console window.
+* `-NoLogFile` will skip the creation of the log file (you can still read part of the log output in the console window)
+* `-HideWindow` will hide the console window
 
 The case of the characters of the console argument is **not** important.
 
@@ -241,4 +282,4 @@ The respective licenses can be found in the [Licenses](https://bitbucket.org/Mic
 
 POLenTA's icon is based on [this](https://www.flaticon.com/free-icons/cornmeal) free image.
 
-A sincere thank you to their creators, without whom it POLenTA would not have been possible.
+A sincere thank you to their creators, without whom POLenTA would not have been possible.
