@@ -17,6 +17,7 @@ POLenTA takes its name from a food of Northern Italy, its developer's homeland. 
     *  [Configure the Localization Dashboard in Unreal Engine](#markdown-header-configure-the-localization-dashboard-in-unreal-engine)
     *  [Import the generated translation in Unreal Engine](#markdown-header-import-the-generated-translation-in-unreal-engine)
     *  [Testing](#markdown-header-testing)
+    *  [Lifecycle](#markdown-header-lifecycle)
 *  [Setting.ini configuration](#markdown-header-Setting.ini-configuration)
     *  [Project section](#markdown-header-project-section)
     *  [Cultures section](#markdown-header-cultures-section)
@@ -75,16 +76,22 @@ Press `Compile Text`, so the `.locres` file will be created. The new culture is 
 
 QA: launch the game, select the output culture language from the settings, play the game.
 
-UI: Open a widget blueprint,
+UI: Open a widget blueprint, use the button next to the world globe icon to select the localization preview language
 
-![English](TODO add screenshot)
+English:  
+![English](https://bitbucket.org/MicheleCaovilla/polenta/raw/2e81695d82a8a71c8bc2c45666a5e3c4d3773821/Screenshots/WidgetTesting/English.png)
 
-![Italian](TODO add screenshot)
+Italian:  
+![Italian](https://bitbucket.org/MicheleCaovilla/polenta/raw/2e81695d82a8a71c8bc2c45666a5e3c4d3773821/Screenshots/WidgetTesting/Italian.png)
 
-![Japanese](TODO add screenshot)
+Japanese:  
+![Japanese](https://bitbucket.org/MicheleCaovilla/polenta/raw/2e81695d82a8a71c8bc2c45666a5e3c4d3773821/Screenshots/WidgetTesting/Japanese.png)
 
-![Output culture](TODO add screenshot)
+Output culture:  
+![Output culture](https://bitbucket.org/MicheleCaovilla/polenta/raw/2e81695d82a8a71c8bc2c45666a5e3c4d3773821/Screenshots/WidgetTesting/Afar.png)
 
+
+### Lifecycle ###
 
 POLenTA's lifecycle is made up of these step:
 
