@@ -1,0 +1,43 @@
+﻿# Game Italian translation.
+# Fill out your copyright notice in the Description page of Project Settings.
+# 
+msgid ""
+msgstr ""
+"Project-Id-Version: Game\n"
+"POT-Creation-Date: 2024-02-18 01:37\n"
+"PO-Revision-Date: 2024-02-18 01:37\n"
+"Language-Team: \n"
+"Language: it\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#. Key:	ENGLISH_LONG_STRING
+#. SourceLocation:	/Game/Stringtables/ST_Polenta.ST_Polenta
+#: /Game/Stringtables/ST_Polenta.ST_Polenta
+msgctxt "ST_Polenta,ENGLISH_LONG_STRING"
+msgid "A very long string in English"
+msgstr "A little longer string in Italian"
+
+#. Key:	ENGLISH_LONG_STRING_UPPERCASE
+#. SourceLocation:	/Game/Stringtables/ST_Polenta.ST_Polenta
+#: /Game/Stringtables/ST_Polenta.ST_Polenta
+msgctxt "ST_Polenta,ENGLISH_LONG_STRING_UPPERCASE"
+msgid "A VERY LONG, UPPERCASE STRING IN ENGLISH"
+msgstr "A SHORTER, UPPERCASE STRING IN ITALIAN"
+
+#. Key:	ITA_LARGER_GLYPHS
+#. SourceLocation:	/Game/Stringtables/ST_Polenta.ST_Polenta
+#: /Game/Stringtables/ST_Polenta.ST_Polenta
+msgctxt "ST_Polenta,ITA_LARGER_GLYPHS"
+msgid "ENG_iiiiiiiiiiiiiiii"
+msgstr "ITA_WWWWWWWWW"
+
+#. Key:	JAP_LARGER_GLYPH
+#. SourceLocation:	/Game/Stringtables/ST_Polenta.ST_Polenta
+#: /Game/Stringtables/ST_Polenta.ST_Polenta
+msgctxt "ST_Polenta,JAP_LARGER_GLYPH"
+msgid "i"
+msgstr "l"
+
